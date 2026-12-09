@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireCommunityAccess } from "@/lib/authz";
+import { requireEventAccess } from "@/lib/authz";
 import { db, ensureDb } from "@/lib/db";
 import { events } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getEvent } from "@/lib/data";
-import { deleteEvent, saveCounts, saveReport } from "@/lib/actions/events";
+import { closeCheckin, deleteEvent, openCheckin, regenerateCheckinToken, saveCounts, saveReport } from "@/lib/actions/events";
 import { parseTab } from "@/lib/events-view";
+import { eventCheckinState } from "@/lib/checkin";
+import { LiveCount } from "@/components/LiveCount";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { CountsForm, ReportEditor } from "@/components/EventPanels";
 import { Tabs } from "@/components/Tabs";
@@ -22,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 const TONE = { realise: "good", annule: "crit", planifie: "info" } as const;
+const QR_LABEL = { ouverte: "ouverte", pas_encore: "pas encore ouverte", fermee: "fermée" } as const;
 
 export default async function EventPage({
   params,
@@ -32,11 +35,7 @@ export default async function EventPage({
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  // Contrôle d'accès avant la lecture complète : seule la communauté est lue d'abord.
-  await ensureDb();
-  const [scope] = await db.select({ communityId: events.communityId }).from(events).where(eq(events.id, id)).limit(1);
-  if (!scope) notFound();
-  await requireCommunityAccess(scope.communityId);
+  await requireEventAccess(id); // avant toute lecture complète
   const e = await getEvent(id);
   if (!e) notFound();
 
@@ -46,6 +45,7 @@ export default async function EventPage({
   const base = `/espace/evenements/${e.id}`;
   const missingReport = e.status === "realise" && !e.report?.trim();
   const editing = sp.edition === "1" || !e.report?.trim();
+  const qrState = eventCheckinState(e);
 
   return (
     <div className="rise max-w-5xl">
@@ -80,7 +80,7 @@ export default async function EventPage({
         current={tab}
         tabs={[
           { key: "avant", label: "Avant", href: `${base}?onglet=avant`, hint: e.status === "planifie" ? "annonce" : undefined },
-          { key: "jour-j", label: "Jour J", href: `${base}?onglet=jour-j`, hint: e.checkins.total ? `${e.checkins.total} présents` : undefined },
+          { key: "jour-j", label: "Jour J", href: `${base}?onglet=jour-j`, hint: e.checkins.total ? `${e.checkins.total} présent${e.checkins.total > 1 ? "s" : ""}` : undefined },
           { key: "apres", label: "Après", href: `${base}?onglet=apres`, hint: missingReport ? "▲ compte rendu à rédiger" : undefined },
         ]}
       />
@@ -111,9 +111,20 @@ export default async function EventPage({
               ) : (
                 <p>Cet événement est documenté : chiffres et compte rendu sont dans l&apos;onglet « Après ».</p>
               )}
-              <Link href={`${base}?onglet=${e.status === "planifie" ? "jour-j" : "apres"}`} className="btn-ghost btn-sm">
-                {e.status === "planifie" ? "Aller au Jour J" : "Aller à « Après »"}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`${base}?onglet=${e.status === "planifie" ? "jour-j" : "apres"}`} className="btn-ghost btn-sm">
+                  {e.status === "planifie" ? "Aller au Jour J" : "Aller à « Après »"}
+                </Link>
+                {e.status === "planifie" &&
+                  (e.checkinToken ? (
+                    <Link href={`${base}/affiche`} className="btn-ghost btn-sm">Imprimer l&apos;affiche QR</Link>
+                  ) : (
+                    <form action={regenerateCheckinToken}>
+                      <input type="hidden" name="id" value={e.id} />
+                      <button className="btn-ghost btn-sm">Créer le QR et l&apos;affiche</button>
+                    </form>
+                  ))}
+              </div>
             </div>
           </Card>
         </div>
@@ -131,13 +142,50 @@ export default async function EventPage({
               />
             </div>
           </Card>
-          <Card>
-            <CardTitle>Présence par QR</CardTitle>
-            <p className="px-5 pb-5 text-[14px] text-ink-2">
-              {e.checkins.total
-                ? `${e.checkins.total} réponses anonymes enregistrées (${e.checkins.youth} jeunes 15–35 ans, ${e.checkins.women} femmes).`
-                : "Aucune présence enregistrée par QR pour cet événement."}
-            </p>
+          <Card className="order-first">
+            <CardTitle aside={<Badge tone={qrState === "ouverte" ? "good" : qrState === "fermee" ? "crit" : "warn"}>{QR_LABEL[qrState]}</Badge>}>Présence par QR</CardTitle>
+            <div className="space-y-4 px-5 pb-5">
+              <div className="flex items-end gap-4">
+                <LiveCount eventId={e.id} initialCount={e.checkins.total} initialState={qrState} size="md" />
+              </div>
+              <p className="text-[13.5px] text-ink-2">
+                {qrState === "pas_encore"
+                  ? `S'ouvre automatiquement le ${fmtDateLong(new Date(start.getTime() - 2 * 3600e3)).toLowerCase()} à ${fmtTime(new Date(start.getTime() - 2 * 3600e3))}, 2 h avant le début. Vous pouvez l'ouvrir dès maintenant.`
+                  : qrState === "ouverte"
+                    ? "Les participants scannent le QR et répondent à deux questions anonymes (âge, genre)."
+                    : "Plus aucune réponse n'est acceptée. Rouvrez si des participants n'ont pas encore scanné."}
+              </p>
+              {e.checkinToken ? (
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`${base}/jour-j`} className="btn-accent btn-sm">Projeter le QR</Link>
+                  <Link href={`${base}/affiche`} className="btn-ghost btn-sm">Imprimer l&apos;affiche</Link>
+                </div>
+              ) : null}
+              <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+                {qrState === "ouverte" ? (
+                  <form action={closeCheckin}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <button className="btn-ghost btn-sm">Fermer la présence</button>
+                  </form>
+                ) : (
+                  <form action={openCheckin}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <button className="btn-primary btn-sm">{qrState === "fermee" ? "Rouvrir la présence" : "Ouvrir la présence"}</button>
+                  </form>
+                )}
+                <form action={regenerateCheckinToken}>
+                  <input type="hidden" name="id" value={e.id} />
+                  {e.checkinToken ? (
+                    <ConfirmButton message="Créer un nouveau QR ? L'ancien, y compris sur les affiches déjà imprimées, ne fonctionnera plus." className="btn-ghost btn-sm">
+                      Régénérer le QR
+                    </ConfirmButton>
+                  ) : (
+                    <button className="btn-ghost btn-sm">Créer le QR (sans ouvrir)</button>
+                  )}
+                </form>
+              </div>
+              <p className="text-[12px] text-ink-3">Aucun nom, aucune adresse IP : seulement une tranche d&apos;âge et un genre par présence.</p>
+            </div>
           </Card>
         </div>
       )}

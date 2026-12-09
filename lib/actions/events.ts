@@ -7,6 +7,7 @@ import { db, ensureDb } from "@/lib/db";
 import { events } from "@/db/schema";
 import { requireCommunityAccess, audit } from "@/lib/authz";
 import type { FormState } from "@/lib/actions/communities";
+import { newCheckinToken } from "@/lib/checkin";
 
 const TYPES = ["atelier", "meetup", "formation", "hackathon", "conference", "autre"] as const;
 
@@ -152,6 +153,36 @@ export async function saveReport(id: string, _: FormState, form: FormData): Prom
   revalidatePath(`/espace/evenements/${id}`);
   if (report) redirect(`/espace/evenements/${id}?onglet=apres`);
   return { ok: "Compte rendu effacé." };
+}
+
+/* ───────────── Présence par QR (onglet Jour J) ───────────── */
+
+async function checkinAction(form: FormData, kind: "open" | "close" | "regenerate") {
+  const id = String(form.get("id"));
+  const { u } = await guardEvent(id);
+  const [e] = await db.select({ title: events.title, token: events.checkinToken }).from(events).where(eq(events.id, id)).limit(1);
+  const now = new Date();
+  if (kind === "open") {
+    // Le jeton existant est conservé : un QR déjà imprimé reste valable.
+    await db.update(events).set({ checkinToken: e.token ?? newCheckinToken(), checkinOpenedAt: now, checkinClosedAt: null }).where(eq(events.id, id));
+  } else if (kind === "close") {
+    await db.update(events).set({ checkinClosedAt: now }).where(eq(events.id, id));
+  } else {
+    await db.update(events).set({ checkinToken: newCheckinToken() }).where(eq(events.id, id));
+  }
+  const what = { open: "Ouverture de la présence", close: "Fermeture de la présence", regenerate: "Nouveau QR (l'ancien n'est plus valable)" }[kind];
+  await audit(u, `checkin.${kind}`, { entityType: "event", entityId: id, summary: `${what} — « ${e.title} »` });
+  revalidatePath(`/espace/evenements/${id}`);
+}
+
+export async function openCheckin(form: FormData) {
+  await checkinAction(form, "open");
+}
+export async function closeCheckin(form: FormData) {
+  await checkinAction(form, "close");
+}
+export async function regenerateCheckinToken(form: FormData) {
+  await checkinAction(form, "regenerate");
 }
 
 export async function deleteEvent(form: FormData) {

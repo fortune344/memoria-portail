@@ -33,7 +33,7 @@ import { events, referents } from "@/db/schema";
 import { seedDemo } from "@/lib/seed";
 import { groupByMonth, filtersFromParams } from "@/lib/events-view";
 import { listEventsPage } from "@/lib/data";
-import { deleteEvent } from "@/lib/actions/events";
+import { closeCheckin, deleteEvent, openCheckin, regenerateCheckinToken } from "@/lib/actions/events";
 import { deleteReferent } from "@/lib/actions/communities";
 
 beforeAll(async () => {
@@ -127,6 +127,49 @@ describe("listEventsPage", () => {
   it("une page au-delà de la dernière renvoie une liste vide, pas d'erreur", async () => {
     const p = await listEventsPage({ page: 999, perPage: 30 });
     expect(p.rows).toEqual([]);
+  });
+});
+
+describe("ouverture de la présence (actions)", () => {
+  const fd = (id: string) => {
+    const f = new FormData();
+    f.set("id", id);
+    return f;
+  };
+  const row = async (id: string) => (await db.select().from(events).where(eq(events.id, id)).limit(1))[0];
+
+  it("ouvrir crée le jeton s'il manque, ouvre maintenant et annule une fermeture", async () => {
+    const [ev] = await db.select({ id: events.id }).from(events).where(eq(events.communityId, "c-ljc")).limit(1);
+    await db.update(events).set({ checkinToken: null, checkinClosedAt: new Date("2026-01-01T00:00:00Z") }).where(eq(events.id, ev.id));
+    await openCheckin(fd(ev.id));
+    const r = await row(ev.id);
+    expect(r.checkinToken).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(r.checkinOpenedAt).not.toBeNull();
+    expect(r.checkinClosedAt).toBeNull();
+  });
+
+  it("ouvrir garde le jeton existant (le QR imprimé reste valable)", async () => {
+    const before = (await row("e-finale")).checkinToken;
+    await openCheckin(fd("e-finale"));
+    expect((await row("e-finale")).checkinToken).toBe(before);
+  });
+
+  it("fermer pose la date de fermeture ; régénérer change le jeton", async () => {
+    await closeCheckin(fd("e-finale"));
+    expect((await row("e-finale")).checkinClosedAt).not.toBeNull();
+    const before = (await row("e-finale")).checkinToken;
+    await regenerateCheckinToken(fd("e-finale"));
+    const after = (await row("e-finale")).checkinToken;
+    expect(after).not.toBe(before);
+    expect(after).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    await db.update(events).set({ checkinToken: before, checkinClosedAt: null }).where(eq(events.id, "e-finale"));
+  });
+
+  it("hors périmètre ou inconnu : refus, rien ne change", async () => {
+    const [other] = await db.select({ id: events.id, t: events.checkinToken }).from(events).where(eq(events.communityId, "c-dll")).limit(1);
+    await expect(regenerateCheckinToken(fd(other.id))).rejects.toMatchObject({ digest: NOT_FOUND });
+    expect((await row(other.id)).checkinToken).toBe(other.t);
+    await expect(openCheckin(fd("n-existe-pas"))).rejects.toMatchObject({ digest: NOT_FOUND });
   });
 });
 

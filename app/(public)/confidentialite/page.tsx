@@ -11,10 +11,24 @@ export default function Confidentialite() {
       </p>
       <h2>Quelles données ?</h2>
       <ul>
-        <li><strong>Participants aux événements</strong> : aucune donnée nominative. Seuls des chiffres agrégés sont enregistrés (total, jeunes de 15 à 35 ans, femmes).</li>
+        <li><strong>Participants aux événements</strong> : aucune donnée nominative. Seuls des chiffres agrégés sont enregistrés (total, jeunes de 15 à 35 ans, femmes), déclarés par l&apos;organisateur ou mesurés par la <a href="#presence">présence anonyme par QR</a>.</li>
         <li><strong>Référents des communautés</strong> : nom, fonction et, au choix, un e-mail et/ou un téléphone professionnels. Enregistrés uniquement avec leur <strong>consentement explicite</strong>, horodaté, avec sa source.</li>
         <li><strong>Comptes utilisateurs</strong> : nom, e-mail, rôle. Mots de passe chiffrés (hachage), sessions de 8 heures.</li>
         <li><strong>Journal d&apos;audit</strong> : actions sensibles avec date, auteur et adresse IP <strong>tronquée</strong>.</li>
+      </ul>
+      <h2 id="presence" className="scroll-mt-20">Présence anonyme par QR</h2>
+      <p>
+        Pendant un événement, les participants peuvent scanner un QR code pour signaler leur présence. La page qui s&apos;ouvre pose deux questions
+        et n&apos;enregistre que les réponses, sans lien avec la personne.
+      </p>
+      <ul>
+        <li><strong>Ce qui est enregistré</strong> : une tranche d&apos;âge (moins de 15 ans, 15–24, 25–35, plus de 35 ans), un genre (femme, homme, ou « je préfère ne pas le dire ») et l&apos;heure de la réponse.</li>
+        <li><strong>Ce qui ne l&apos;est jamais</strong> : ni nom, ni e-mail, ni téléphone, ni adresse IP, ni identifiant de l&apos;appareil.</li>
+        <li>
+          <strong>Un seul cookie</strong>, strictement technique : il évite de compter deux fois le même téléphone pour le même événement. Il ne contient
+          que la valeur « 1 », n&apos;est lisible par aucun script et s&apos;efface au bout de <strong>12 heures</strong>.
+        </li>
+        <li>Les réponses ne servent qu&apos;à calculer les chiffres de l&apos;événement (total, part de jeunes, part de femmes). Elles ne sont pas publiées une à une.</li>
       </ul>
       <h2>Qui y accède ?</h2>
       <ul>

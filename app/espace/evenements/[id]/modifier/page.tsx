@@ -1,8 +1,5 @@
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
-import { requireCommunityAccess } from "@/lib/authz";
-import { db, ensureDb } from "@/lib/db";
-import { events } from "@/db/schema";
+import { requireEventAccess } from "@/lib/authz";
 import { getEvent, listCommunities } from "@/lib/data";
 import { updateEvent } from "@/lib/actions/events";
 import { EventForm } from "@/components/EventForm";
@@ -12,10 +9,7 @@ export const metadata = { title: "Modifier l'événement" };
 
 export default async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await ensureDb();
-  const [scope] = await db.select({ communityId: events.communityId }).from(events).where(eq(events.id, id)).limit(1);
-  if (!scope) notFound();
-  const u = await requireCommunityAccess(scope.communityId);
+  const u = await requireEventAccess(id);
   const [e, comms] = await Promise.all([getEvent(id), listCommunities(u.role === "admin" ? {} : { ids: [u.communityId ?? "∅"] })]);
   if (!e) notFound();
   return (

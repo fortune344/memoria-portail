@@ -53,7 +53,8 @@ export function CountsForm({
       </div>
       <p className="text-[13px] text-ink-2">
         Chiffres agrégés uniquement, aucune liste nominative.
-        {measured > 0 && ` ${measured} présences déjà comptées par QR : Mémoria retient le plus grand des deux totaux.`}
+        {measured > 0 &&
+          ` ${measured} présence${measured > 1 ? "s" : ""} déjà comptée${measured > 1 ? "s" : ""} par QR : Mémoria retient le plus grand des deux totaux.`}
       </p>
       <Feedback state={state} />
       <div className="flex justify-end border-t border-line pt-4">

@@ -5,7 +5,7 @@ import { redirect, notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db, ensureDb } from "@/lib/db";
-import { user as userTable, auditLog } from "@/db/schema";
+import { user as userTable, auditLog, events } from "@/db/schema";
 
 import { canAccessConventions, canManageCommunity as canManage, maskIp, type Role } from "@/lib/permissions";
 export type { Role };
@@ -65,6 +65,17 @@ export async function requireCommunityAccess(communityId: string): Promise<Curre
     notFound();
   }
   return u;
+}
+
+/**
+ * Pages d'un événement : seule la communauté est lue, puis le périmètre est vérifié,
+ * avant toute lecture complète. Inconnu et hors périmètre donnent la même réponse (404).
+ */
+export async function requireEventAccess(eventId: string): Promise<CurrentUser> {
+  await ensureDb();
+  const [scope] = await db.select({ communityId: events.communityId }).from(events).where(eq(events.id, eventId)).limit(1);
+  if (!scope) notFound();
+  return requireCommunityAccess(scope.communityId);
 }
 
 /** Journal des actions sensibles (append-only). */

@@ -87,7 +87,7 @@ export default async function EspaceLayout({ children }: { children: React.React
               </form>
             </div>
           </header>
-          <main className="px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+          <main className="px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:p-0">{children}</main>
         </div>
       </div>
       <div className="print:hidden">
