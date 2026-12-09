@@ -2,9 +2,11 @@
  * Données de démonstration — ENTIÈREMENT FICTIVES.
  * Communautés, personnes, conventions et chiffres sont inventés pour la démo du hackathon.
  */
+import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import * as s from "@/db/schema";
 import type { DB } from "@/lib/db";
+import { setSettingIn } from "@/lib/settings";
 
 export const DEMO_ACCOUNTS = [
   {
@@ -398,11 +400,66 @@ export async function seedDemo(db: DB) {
     }
   }
 
+  // Présences mesurées par QR (anonymes) sur environ un tiers des événements réalisés.
+  // Générateur distinct : les événements ci-dessus restent identiques d'une version à l'autre.
+  const qr = rng(4242);
+  const done = await db
+    .select({ id: s.events.id, total: s.events.participantsTotal, youth: s.events.participantsYouth, women: s.events.participantsWomen })
+    .from(s.events)
+    .where(eq(s.events.status, "realise"));
+  let ci = 0;
+  for (const e of done) {
+    if (e.total === 0 || qr() >= 0.38) continue;
+    const ratio = 0.55 + qr() * 0.5; // part des participants qui ont scanné (au-delà de 1 : déclaré sous-estimé)
+    const measured = Math.max(1, Math.round(e.total * Math.min(ratio, 1)));
+    if (ratio >= 1) {
+      // Tout le monde a scanné : le responsable n'a rien déclaré de plus.
+      await db
+        .update(s.events)
+        .set({ participantsTotal: measured, participantsYouth: Math.min(e.youth, measured), participantsWomen: Math.min(e.women, measured) })
+        .where(eq(s.events.id, e.id));
+    }
+    const youthShare = e.youth / e.total;
+    const womenShare = e.women / e.total;
+    const rows: (typeof s.eventCheckins.$inferInsert)[] = [];
+    for (let i = 0; i < measured; i++) {
+      const a = qr();
+      const ageBand = a < youthShare ? (qr() < 0.55 ? "15_24" : "25_35") : qr() < 0.3 ? "moins_15" : "plus_35";
+      const g = qr();
+      const gender = g < womenShare ? "femme" : g > 0.97 ? "nsp" : "homme";
+      rows.push({ id: `ck-${++ci}`, eventId: e.id, ageBand, gender });
+    }
+    await db.insert(s.eventCheckins).values(rows);
+  }
+
+  // Événement de la finale du hackathon : QR stable pour la démonstration sur scène.
+  const finaleAt = new Date(Date.UTC(2026, 11, 19, 8, 0));
+  const finalePast = finaleAt.getTime() + 4 * 3600000 < now.getTime();
+  await db.insert(s.events).values({
+    id: "e-finale",
+    communityId: "c-ljc",
+    title: "Meetup de fin d'année — la mémoire de la communauté",
+    type: "meetup",
+    startsAt: finaleAt,
+    endsAt: new Date(finaleAt.getTime() + 3 * 3600000),
+    venue: "IFT — Auditorium",
+    status: finalePast ? "realise" : "planifie",
+    summary: "Rencontre de fin d'année de Lomé JS Collective : bilan 2026 et projets 2027.",
+    isPublic: true,
+    checkinToken: "demo-finale-ljc-2026",
+    createdBy: userIds["responsable@memoria.demo"],
+    createdAt: new Date(Math.min(finaleAt.getTime() - 14 * DAY, now.getTime())),
+  });
+
+  // Les conventions de la démo sont fictives : leur lecture par l'IA est autorisée.
+  await setSettingIn(db, "ai.conventions_allowed", "true");
+
   // Conventions (registre réservé aux admins)
   const conv: (typeof s.conventions.$inferInsert)[] = [
     {
       id: "cv-1",
       reference: "IFT-CONV-2025-001",
+      commitmentEventsPerYear: 12,
       communityId: "c-ljc",
       title: "Convention de partenariat — Lomé JS Collective",
       object:
@@ -422,6 +479,7 @@ export async function seedDemo(db: DB) {
     {
       id: "cv-2",
       reference: "IFT-CONV-2025-002",
+      commitmentEventsPerYear: 12,
       communityId: "c-tst",
       title: "Convention — programme de mentorat TechSœurs",
       object: "Accueil du programme de mentorat et de trois ateliers d'initiation par trimestre.",
@@ -439,6 +497,7 @@ export async function seedDemo(db: DB) {
     {
       id: "cv-3",
       reference: "IFT-CONV-2025-003",
+      commitmentEventsPerYear: 5,
       communityId: "c-dll",
       title: "Convention — Data Nights & datathon",
       object: "Organisation de rencontres data trimestrielles et d'un datathon annuel.",
@@ -474,6 +533,7 @@ export async function seedDemo(db: DB) {
     {
       id: "cv-5",
       reference: "IFT-CONV-2025-004",
+      commitmentEventsPerYear: 4,
       communityId: "c-cst",
       title: "Convention — sensibilisation cybersécurité",
       object: "Cycle de conférences grand public et CTF annuel.",
@@ -491,6 +551,7 @@ export async function seedDemo(db: DB) {
     {
       id: "cv-6",
       reference: "IFT-CONV-2025-005",
+      commitmentEventsPerYear: 20,
       communityId: "c-mld",
       title: "Convention — ateliers mobiles",
       object: "Ateliers de développement mobile un mercredi sur deux.",

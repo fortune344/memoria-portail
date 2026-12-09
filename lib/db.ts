@@ -50,18 +50,24 @@ export function ensureDb(): Promise<void> {
       const migrationsFolder = path.join(process.cwd(), "drizzle");
       if (holder.kind === "postgres") {
         const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-        await db.execute(sql`select pg_advisory_lock(424242)`);
+        // Une connexion unique et dédiée : le verrou consultatif est pris et rendu sur la même session.
+        // L'URL non mutualisée de Neon est préférée (un pooler en mode transaction ne garantit pas la session).
+        const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL!;
+        const conn = postgres(url, { max: 1, prepare: false });
         try {
-          await migrate(db, { migrationsFolder });
-          await maybeSeed();
+          await conn`select pg_advisory_lock(424242)`;
+          const mdb = drizzlePg(conn, { schema });
+          await migrate(mdb, { migrationsFolder });
+          await maybeSeed(mdb);
+          await conn`select pg_advisory_unlock(424242)`;
         } finally {
-          await db.execute(sql`select pg_advisory_unlock(424242)`);
+          await conn.end();
         }
       } else {
         const { migrate } = await import("drizzle-orm/pglite/migrator");
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await migrate(db as any, { migrationsFolder });
-        await maybeSeed();
+        await maybeSeed(db);
       }
     })().catch((err) => {
       holder.ready = undefined;
@@ -71,10 +77,10 @@ export function ensureDb(): Promise<void> {
   return holder.ready;
 }
 
-async function maybeSeed() {
+async function maybeSeed(target: DB) {
   if (process.env.SEED_DEMO === "false") return;
-  const rows = await db.select({ n: sql<number>`count(*)::int` }).from(schema.user);
+  const rows = await target.select({ n: sql<number>`count(*)::int` }).from(schema.user);
   if ((rows[0]?.n ?? 0) > 0) return;
   const { seedDemo } = await import("@/lib/seed");
-  await seedDemo(db);
+  await seedDemo(target);
 }

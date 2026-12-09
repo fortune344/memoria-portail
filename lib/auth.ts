@@ -39,6 +39,7 @@ export const auth = betterAuth({
       role: { type: "string", required: false, defaultValue: "responsable", input: false },
       communityId: { type: "string", required: false, input: false },
       active: { type: "boolean", required: false, defaultValue: true, input: false },
+      mustChangePassword: { type: "boolean", required: false, defaultValue: false, input: false },
     },
   },
   rateLimit: { enabled: true, window: 60, max: 30 },

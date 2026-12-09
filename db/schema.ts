@@ -25,6 +25,8 @@ export const user = pgTable("user", {
   /** Communauté rattachée (responsables uniquement) */
   communityId: text("community_id"),
   active: boolean("active").notNull().default(true),
+  /** Vrai tant que le mot de passe temporaire fourni par un admin n'a pas été changé */
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -92,6 +94,9 @@ export const communities = pgTable(
     /** active · en_veille · archivee */
     status: text("status").notNull().default("active"),
     isPublic: boolean("is_public").notNull().default(true),
+    /** Page correspondante dans la base Notion « Communautés » */
+    notionPageId: text("notion_page_id"),
+    notionSyncedAt: timestamp("notion_synced_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -154,6 +159,16 @@ export const events = pgTable(
     report: text("report"),
     reportByAi: boolean("report_by_ai").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(true),
+    /** Présence par QR : jeton de l'URL publique /p/<jeton>, créé à la première ouverture */
+    checkinToken: text("checkin_token").unique(),
+    /** Ouverture manuelle (valable 12 h) — sinon fenêtre automatique autour de l'événement */
+    checkinOpenedAt: timestamp("checkin_opened_at"),
+    checkinClosedAt: timestamp("checkin_closed_at"),
+    /** Archivage Notion */
+    notionPageId: text("notion_page_id"),
+    notionSyncedAt: timestamp("notion_synced_at"),
+    /** Message du dernier échec d'archivage Notion (null si tout va bien) */
+    notionError: text("notion_error"),
     createdBy: text("created_by"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -162,6 +177,26 @@ export const events = pgTable(
     index("events_community_idx").on(t.communityId),
     index("events_starts_idx").on(t.startsAt),
   ],
+);
+
+/**
+ * Présences anonymes enregistrées par QR le jour de l'événement.
+ * Aucune donnée identifiante : ni nom, ni adresse IP, ni identifiant d'appareil.
+ */
+export const eventCheckins = pgTable(
+  "event_checkins",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    /** moins_15 · 15_24 · 25_35 · plus_35 */
+    ageBand: text("age_band").notNull(),
+    /** femme · homme · nsp */
+    gender: text("gender").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("event_checkins_event_idx").on(t.eventId)],
 );
 
 /* ────────────────────────────────────────────────────────────────
@@ -185,6 +220,8 @@ export const conventions = pgTable(
     renewal: text("renewal").notNull().default("expresse"),
     /** Préavis (jours) avant échéance pour renouveler / dénoncer */
     noticeDays: integer("notice_days").notNull().default(60),
+    /** Engagement chiffré de la communauté : nombre d'événements par année de convention */
+    commitmentEventsPerYear: integer("commitment_events_per_year"),
     amountFcfa: integer("amount_fcfa"),
     obligationsIft: text("obligations_ift").notNull().default(""),
     obligationsCommunity: text("obligations_community").notNull().default(""),
@@ -237,9 +274,17 @@ export const auditLog = pgTable(
   (t) => [index("audit_at_idx").on(t.at)],
 );
 
+/** Réglages de l'instance (identifiants Notion, autorisations IA…) */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export type User = typeof user.$inferSelect;
 export type Community = typeof communities.$inferSelect;
 export type Referent = typeof referents.$inferSelect;
 export type Event = typeof events.$inferSelect;
+export type EventCheckin = typeof eventCheckins.$inferSelect;
 export type Convention = typeof conventions.$inferSelect;
 export type AuditEntry = typeof auditLog.$inferSelect;
