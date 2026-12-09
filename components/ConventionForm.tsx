@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useRef, useState } from "react";
 import type { FormState } from "@/lib/actions/communities";
+import { DateField } from "@/components/DateField";
 
 type Values = Record<string, string>;
 
@@ -51,6 +52,10 @@ export function ConventionForm({
   const values = state.fields ? { ...v, ...state.fields } : v;
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setV((o) => ({ ...o, [k]: e.target.value }));
+    setAiFilled((s) => { const n = new Set(s); n.delete(k); return n; });
+  };
+  const setDate = (k: string) => (iso: string) => {
+    setV((o) => ({ ...o, [k]: iso }));
     setAiFilled((s) => { const n = new Set(s); n.delete(k); return n; });
   };
 
@@ -174,9 +179,9 @@ export function ConventionForm({
       <section className="card space-y-4 p-5 sm:p-6">
         <h2 className="text-[15px] font-semibold">Dates et échéances</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div><label className="label" htmlFor="signedOn">Signée le</label><input id="signedOn" name="signedOn" type="date" value={values.signedOn ?? ""} onChange={set("signedOn")} className={cls("signedOn")} /></div>
-          <div><label className="label" htmlFor="startsOn">Prise d&apos;effet *</label><input id="startsOn" name="startsOn" type="date" required value={values.startsOn ?? ""} onChange={set("startsOn")} className={cls("startsOn")} /></div>
-          <div><label className="label" htmlFor="endsOn">Échéance *</label><input id="endsOn" name="endsOn" type="date" required value={values.endsOn ?? ""} onChange={set("endsOn")} className={cls("endsOn")} /></div>
+          <DateField name="signedOn" label="Signée le" value={values.signedOn ?? ""} onChange={setDate("signedOn")} />
+          <DateField name="startsOn" label="Prise d'effet" required value={values.startsOn ?? ""} onChange={setDate("startsOn")} />
+          <DateField name="endsOn" label="Échéance" required value={values.endsOn ?? ""} onChange={setDate("endsOn")} />
           <div>
             <label className="label" htmlFor="renewal">Renouvellement</label>
             <select id="renewal" name="renewal" value={values.renewal ?? "expresse"} onChange={set("renewal")} className={cls("renewal")}>
@@ -186,7 +191,7 @@ export function ConventionForm({
             </select>
           </div>
           <div><label className="label" htmlFor="noticeDays">Préavis (jours)</label><input id="noticeDays" name="noticeDays" type="number" min="0" value={values.noticeDays ?? ""} onChange={set("noticeDays")} className={cls("noticeDays")} /></div>
-          <div><label className="label" htmlFor="terminatedOn">Résiliée le</label><input id="terminatedOn" name="terminatedOn" type="date" value={values.terminatedOn ?? ""} onChange={set("terminatedOn")} className="field" /></div>
+          <DateField name="terminatedOn" label="Résiliée le" value={values.terminatedOn ?? ""} onChange={setDate("terminatedOn")} />
         </div>
         <p className="text-[12px] text-ink-3">Une alerte apparaît sur le tableau de bord à l&apos;approche de la date limite (échéance moins le préavis).</p>
       </section>

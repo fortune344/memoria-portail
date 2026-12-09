@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/authz";
 import { getStats, listCommunities, getCommunity } from "@/lib/data";
 import { notionConfig } from "@/lib/notion";
 import { PageHeader, Card, CardTitle, StatTile } from "@/components/ui";
+import { DateField } from "@/components/DateField";
 import { MonthlyColumns, ShareMeter, CommunityBars } from "@/components/charts";
 import { BilanGenerator } from "@/components/BilanGenerator";
 import { fmtNum, fmtDate, pct, EVENT_TYPES } from "@/lib/format";
@@ -46,8 +47,8 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
           ))}
         </div>
         <div className="ml-auto flex flex-wrap items-end gap-2">
-          <div><label className="label" htmlFor="du">Du</label><input id="du" name="du" type="date" defaultValue={from} className="field py-1.5" /></div>
-          <div><label className="label" htmlFor="au">Au</label><input id="au" name="au" type="date" defaultValue={to} className="field py-1.5" /></div>
+          <DateField name="du" label="Du" defaultValue={from} compact className="w-[136px]" />
+          <DateField name="au" label="Au" defaultValue={to} compact className="w-[136px]" />
           {isAdmin && (
             <div>
               <label className="label" htmlFor="communaute">Périmètre</label>

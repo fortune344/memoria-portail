@@ -15,9 +15,9 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {kicker && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[.12em] text-ink-3">{kicker}</p>}
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[30px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{description}</p>}
+        {kicker && <p className="kicker mb-1.5">{kicker}</p>}
+        <h1 className="serif text-[30px] leading-[1.05] sm:text-[36px]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[15px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </header>
@@ -31,31 +31,37 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-5 pt-4 pb-3">
-      <h2 className="text-[15px] font-semibold tracking-tight">{children}</h2>
+      <h2 className="serif text-[19px] leading-tight">{children}</h2>
       {aside && <div className="text-[13px] text-ink-2">{aside}</div>}
     </div>
   );
 }
 
-type Tone = "neutral" | "good" | "warn" | "crit" | "info" | "dark";
+export type Tone = "neutral" | "good" | "warn" | "crit" | "info" | "dark";
 const TONES: Record<Tone, string> = {
   neutral: "bg-plane text-ink-2 border-line",
-  good: "bg-good/10 text-good-ink border-good/25",
-  warn: "bg-warn/15 text-warn-ink border-warn/40",
-  crit: "bg-crit/10 text-crit-ink border-crit/25",
-  info: "bg-focus/10 text-[#1757ac] border-focus/25",
+  good: "bg-good-soft text-good border-[#bfe3ca]",
+  warn: "bg-warn-soft text-warn border-[#f1d48a]",
+  crit: "bg-crit-soft text-crit border-[#efb8b3]",
+  info: "bg-accent-soft text-accent border-[#c2cfee]",
   dark: "bg-ink text-white border-ink",
 };
-const ICONS: Partial<Record<Tone, string>> = { good: "●", warn: "▲", crit: "■" };
+const MARKS: Partial<Record<Tone, string>> = { good: "●", warn: "▲", crit: "■", info: "◆" };
 
-/** Pastille d'état : la couleur n'est jamais seule (icône + texte). */
+/** Pastille d'état : la couleur n'est jamais seule (symbole + texte). */
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[12px] font-medium ${TONES[tone]}`}>
-      {ICONS[tone] && <span aria-hidden className="text-[8px]">{ICONS[tone]}</span>}
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${TONES[tone]}`}>
+      {MARKS[tone] && <span aria-hidden className="text-[8px]">{MARKS[tone]}</span>}
       {children}
     </span>
   );
+}
+
+/** Origine d'un chiffre : mesuré par QR ou déclaré. */
+export function SourceBadge({ source, measured }: { source: "mesure" | "declare"; measured?: number }) {
+  if (source === "mesure") return <Badge tone="good">mesuré</Badge>;
+  return <Badge>{measured ? `déclaré · ${measured} mesurés` : "déclaré"}</Badge>;
 }
 
 export function Dot({ color, size = 10 }: { color: string; size?: number }) {
@@ -66,24 +72,25 @@ export function StatTile({ label, value, hint }: { label: string; value: string;
   return (
     <div className="card px-4 py-3.5">
       <p className="text-[13px] text-ink-2">{label}</p>
-      <p className="mt-1 text-[26px] font-semibold leading-none tracking-tight">{value}</p>
+      <p className="serif mt-1 text-[32px] leading-none">{value}</p>
       {hint && <p className="mt-1.5 text-[12px] text-ink-3">{hint}</p>}
     </div>
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-[14px] border border-dashed border-line-2 px-6 py-10 text-center">
-      <p className="font-semibold">{title}</p>
-      {children && <div className="mt-1 text-[14px] text-ink-2">{children}</div>}
+    <div className="rounded-[12px] border border-dashed border-line-2 px-6 py-10 text-center">
+      <p className="serif text-[20px]">{title}</p>
+      {children && <div className="mx-auto mt-1 max-w-md text-[14px] text-ink-2">{children}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
 export function DemoBanner() {
   return (
-    <p className="border-b border-warn/40 bg-warn/15 px-4 py-1.5 text-center text-[12px] text-warn-ink">
+    <p className="border-b border-[#f1d48a] bg-warn-soft px-4 py-1.5 text-center text-[12px] text-warn">
       Démonstration : toutes les communautés, personnes et conventions affichées sont fictives.
     </p>
   );
@@ -91,8 +98,13 @@ export function DemoBanner() {
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink">
+    <Link href={href} className="mb-3 inline-flex min-h-[32px] items-center gap-1 text-[13px] text-ink-2 hover:text-ink">
       <span aria-hidden>←</span> {children}
     </Link>
   );
+}
+
+/** Fil coloré d'une communauté (rappel du logo). */
+export function Thread({ color, className = "" }: { color: string; className?: string }) {
+  return <span aria-hidden className={`block w-[4px] self-stretch rounded-full ${className}`} style={{ background: color }} />;
 }

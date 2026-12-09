@@ -2,6 +2,7 @@
 import { useActionState, useRef, useState } from "react";
 import type { FormState } from "@/lib/actions/communities";
 import { Dictation } from "@/components/Dictation";
+import { DateField, TimeField } from "@/components/DateField";
 import { readStream } from "@/components/stream";
 
 type Ev = {
@@ -109,15 +110,9 @@ export function EventForm({
               <option value="autre">Autre</option>
             </select>
           </div>
-          <div>
-            <label className="label" htmlFor="date">Date *</label>
-            <input id="date" name="date" type="date" required defaultValue={val("date", start?.toISOString().slice(0, 10))} className="field" />
-          </div>
+          <DateField name="date" label="Date" required defaultValue={val("date", start?.toISOString().slice(0, 10))} />
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="time">Heure</label>
-              <input id="time" name="time" type="time" required defaultValue={val("time", start ? start.toISOString().slice(11, 16) : "15:00")} className="field" />
-            </div>
+            <TimeField name="time" label="Heure" required defaultValue={val("time", start ? start.toISOString().slice(11, 16) : "15:00")} />
             <div>
               <label className="label" htmlFor="durationH">Durée (h)</label>
               <input id="durationH" name="durationH" type="number" step="0.5" min="0.5" defaultValue={val("durationH", dur)} className="field" />
