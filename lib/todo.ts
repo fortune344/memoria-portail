@@ -133,7 +133,8 @@ export function groupTodos(items: TodoItem[]): TodoItem[] {
       title: `${same.length} ${g.plural}`,
       reason: `Le plus ancien : « ${same[0].title} », le ${frDate(same[0].since)}.`,
       since: same[0].since,
-      href: g.href,
+      // Même période que les tâches regroupées : la liste affiche exactement le nombre annoncé.
+      href: `${g.href}&du=${same[0].since.slice(0, 10)}&au=${same[same.length - 1].since.slice(0, 10)}`,
       cta: g.cta,
     });
   }

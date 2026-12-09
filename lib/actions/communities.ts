@@ -2,8 +2,8 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { notFound, redirect } from "next/navigation";
+import { db, ensureDb } from "@/lib/db";
 import { communities, referents } from "@/db/schema";
 import { requireAdmin, requireCommunityAccess, audit } from "@/lib/authz";
 import { slugify } from "@/lib/format";
@@ -131,9 +131,12 @@ export async function addReferent(communityId: string, _: FormState, form: FormD
 /** Droit à l'effacement : suppression définitive des coordonnées. */
 export async function deleteReferent(form: FormData) {
   const id = String(form.get("id"));
-  const [r] = await db.select().from(referents).where(eq(referents.id, id)).limit(1);
-  if (!r) return;
-  const u = await requireCommunityAccess(r.communityId);
+  // Contrôle d'accès d'abord : seule la communauté est lue ; un identifiant inconnu = même réponse qu'un refus.
+  await ensureDb();
+  const [scope] = await db.select({ communityId: referents.communityId }).from(referents).where(eq(referents.id, id)).limit(1);
+  if (!scope) notFound();
+  const u = await requireCommunityAccess(scope.communityId);
+  const [r] = await db.select({ fonction: referents.fonction, communityId: referents.communityId }).from(referents).where(eq(referents.id, id)).limit(1);
   await db.delete(referents).where(eq(referents.id, id));
   await audit(u, "referent.delete", { entityType: "referent", entityId: id, summary: `Effacement des données d'un référent (${r.fonction})` });
   revalidatePath(`/espace/communautes/${r.communityId}`);

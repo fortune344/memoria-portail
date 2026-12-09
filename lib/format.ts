@@ -8,6 +8,14 @@ export const fmtDate = (d: Date | string | null | undefined) =>
       )
     : "—";
 
+/** « Mercredi 18 novembre 2026 » (majuscule au seul premier mot). */
+export const fmtDateLong = (d: Date | string) => {
+  const s = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(
+    typeof d === "string" ? new Date(d) : d,
+  );
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
 export const fmtDateShort = (d: Date | string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", timeZone: TZ }).format(
     typeof d === "string" ? new Date(d) : d,

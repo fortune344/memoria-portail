@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lte, sql, inArray, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, lte, sql, inArray, type SQL } from "drizzle-orm";
 import { db, ensureDb } from "@/lib/db";
 import { communities, eventCheckins, events, referents } from "@/db/schema";
 import { previousPeriod, retainedCounts, trainingHours, type CheckinAgg } from "@/lib/impact";
@@ -59,11 +59,16 @@ export type EventFilters = {
   q?: string;
   publicOnly?: boolean;
   limit?: number;
+  offset?: number;
   order?: "asc" | "desc";
+  /** Réalisés sans compte rendu. */
+  missingReport?: boolean;
+  /** Planifiés dont la date est passée (à clôturer). */
+  toClose?: boolean;
+  now?: Date;
 };
 
-export async function listEvents(f: EventFilters = {}) {
-  await ensureDb();
+function eventWhere(f: EventFilters): SQL[] {
   const where: SQL[] = [];
   if (f.communityId) where.push(eq(events.communityId, f.communityId));
   if (f.type) where.push(eq(events.type, f.type));
@@ -71,10 +76,44 @@ export async function listEvents(f: EventFilters = {}) {
   if (f.from) where.push(gte(events.startsAt, f.from));
   if (f.to) where.push(lte(events.startsAt, f.to));
   if (f.publicOnly) where.push(eq(events.isPublic, true), eq(communities.isPublic, true));
+  if (f.missingReport) where.push(eq(events.status, "realise"), sql`coalesce(trim(${events.report}), '') = ''`);
+  if (f.toClose) where.push(eq(events.status, "planifie"), lt(events.startsAt, f.now ?? new Date()));
   if (f.q) {
     const q = `%${f.q.toLowerCase()}%`;
     where.push(sql`(lower(${events.title}) like ${q} or lower(coalesce(${events.report}, '')) like ${q} or lower(${events.summary}) like ${q})`);
   }
+  return where;
+}
+
+/**
+ * Une page de la liste des événements, avec le total pour la pagination et le nombre de participants
+ * de toute la sélection (réalisés seulement, règle « le plus grand de mesuré et déclaré »).
+ */
+export async function listEventsPage(f: EventFilters & { page: number; perPage: number }) {
+  await ensureDb();
+  const where = eventWhere(f);
+  const measured = db
+    .select({ eventId: eventCheckins.eventId, n: sql<number>`count(*)::int`.as("n") })
+    .from(eventCheckins)
+    .groupBy(eventCheckins.eventId)
+    .as("measured");
+  const [agg] = await db
+    .select({
+      n: sql<number>`count(*)::int`,
+      participants: sql<number>`coalesce(sum(case when ${events.status} = 'realise' then greatest(${events.participantsTotal}, coalesce(${measured.n}, 0)) else 0 end), 0)::int`,
+    })
+    .from(events)
+    .innerJoin(communities, eq(events.communityId, communities.id))
+    .leftJoin(measured, eq(measured.eventId, events.id))
+    .where(where.length ? and(...where) : undefined);
+  const page = Math.max(1, Math.floor(f.page) || 1);
+  const rows = await listEvents({ ...f, limit: f.perPage, offset: (page - 1) * f.perPage });
+  return { rows, total: agg.n, participants: agg.participants, pages: Math.max(1, Math.ceil(agg.n / f.perPage)), page };
+}
+
+export async function listEvents(f: EventFilters = {}) {
+  await ensureDb();
+  const where = eventWhere(f);
   const rows = await db
     .select({
       e: events,
@@ -86,8 +125,9 @@ export async function listEvents(f: EventFilters = {}) {
     .from(events)
     .innerJoin(communities, eq(events.communityId, communities.id))
     .where(where.length ? and(...where) : undefined)
-    .orderBy(f.order === "asc" ? asc(events.startsAt) : desc(events.startsAt))
-    .limit(f.limit ?? 500);
+    .orderBy(f.order === "asc" ? asc(events.startsAt) : desc(events.startsAt), asc(events.id))
+    .limit(f.limit ?? 500)
+    .offset(f.offset ?? 0);
   const aggs = await checkinAggregates(rows.map((r) => r.e.id));
   return rows.map((r) => {
     const retained = retainedCounts(r.e, aggs.get(r.e.id));

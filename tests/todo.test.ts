@@ -82,7 +82,8 @@ describe("regroupement des tâches répétitives", () => {
     expect(g).toHaveLength(1);
     expect(g[0].title).toBe("3 comptes rendus manquants");
     expect(g[0].reason).toContain("Atelier hygiène numérique");
-    expect(g[0].href).toBe("/espace/evenements?a_faire=compte-rendu");
+    // La liste filtrée couvre exactement la même période : le nombre annoncé = le nombre affiché.
+    expect(g[0].href).toBe("/espace/evenements?a_faire=compte-rendu&du=2026-10-17&au=2026-11-20");
     expect(g[0].since).toBe("2026-10-17");
   });
   it("2 ou moins : lignes séparées", () => {

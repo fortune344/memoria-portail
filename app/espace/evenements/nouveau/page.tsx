@@ -13,8 +13,18 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
   return (
     <div className="rise max-w-3xl">
       <BackLink href="/espace/evenements">Événements</BackLink>
-      <PageHeader title="Nouvel événement" description="Planifiez un événement à venir ou archivez un événement passé avec son compte rendu." />
-      <EventForm action={createEvent} communities={comms.map((c) => ({ id: c.id, name: c.name }))} defaultCommunityId={communaute ?? u.communityId ?? undefined} submitLabel="Enregistrer l'événement" />
+      <PageHeader
+        kicker="Nouvel événement"
+        title="Annoncer un événement"
+        description="Titre, date, lieu : trente secondes. La présence par QR, les chiffres et le compte rendu se complètent ensuite sur la fiche, au fil de l'événement."
+      />
+      <EventForm
+        action={createEvent}
+        communities={comms.map((c) => ({ id: c.id, name: c.name }))}
+        defaultCommunityId={communaute ?? u.communityId ?? undefined}
+        submitLabel="Créer l'événement"
+        cancelHref="/espace/evenements"
+      />
     </div>
   );
 }
