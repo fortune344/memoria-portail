@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/authz";
 import { getCommunity } from "@/lib/data";
+import { todosForRequest } from "@/lib/todo-data";
 import { logout } from "@/lib/actions/session";
 import { Logo } from "@/components/Logo";
 import { SideNav, BottomNav, Icon, type NavGroup, type NavItem } from "@/components/Nav";
@@ -12,7 +13,7 @@ export default async function EspaceLayout({ children }: { children: React.React
   const u = await requireUser();
   const isAdmin = u.role === "admin";
   const community = u.communityId ? await getCommunity(u.communityId) : null;
-  const todoCount = 0;
+  const todoCount = (await todosForRequest(u)).length;
 
   const today: NavItem = { href: "/espace", label: "Aujourd'hui", icon: "today", badge: todoCount };
   const communities: NavItem = isAdmin
