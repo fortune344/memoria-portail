@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémoria — maquette de refonte (jetable)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ───────── Système ───────── */
+:root{
+  --paper:#f7f5f0; --surface:#fff; --ink:#15150f; --ink-2:#5a5a52; --ink-3:#8c8c82;
+  --line:#e6e3dc; --line-2:#d3cfc6; --accent:#1d3f8f; --accent-soft:#e8edf8;
+  --good:#1b7f3b; --good-soft:#e3f3e8; --warn:#9a5b00; --warn-soft:#fff3d6; --crit:#b3261e; --crit-soft:#fbe7e5;
+  --serif:"Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{background:#dcd9d2}
+body{margin:0;font-family:var(--sans);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:34px;line-height:1.05}
+h2{font-size:22px;line-height:1.15}
+h3{font-size:17px}
+a{color:inherit;text-decoration:none}
+.tnum{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;border:1px solid var(--line-2);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.danger{color:var(--crit);border-color:#e9b9b5}
+.btn.sm{padding:6px 10px;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);white-space:nowrap}
+.badge.good{background:var(--good-soft);color:var(--good);border-color:#bfe3ca}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:#f1d48a}
+.badge.crit{background:var(--crit-soft);color:var(--crit);border-color:#efb8b3}
+.badge.accent{background:var(--accent-soft);color:var(--accent);border-color:#c2cfee}
+.badge i{width:7px;height:7px;border-radius:2px;background:currentColor;display:inline-block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.card .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 18px 10px}
+.card .hd h3{font-size:16px}
+.thread{height:4px;border-radius:2px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.field{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+label.l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 5px}
+.row{display:flex;align-items:center;gap:10px}
+.grid{display:grid;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.empty{border:1px dashed var(--line-2);border-radius:12px;padding:28px;text-align:center}
+.hint{font-size:12px;color:var(--ink-3)}
+hr.soft{border:0;border-top:1px solid var(--line);margin:0}
+.prose p{margin:6px 0}
+
+/* ───────── Barre de la maquette ───────── */
+#mq{position:sticky;}
+body.cap #mq{position:static}
+#mq{top:0;z-index:50;background:#15150f;color:#fff;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+#mq b{margin-right:8px;font-family:var(--serif);font-size:16px;font-weight:400}
+#mq a{padding:4px 9px;border-radius:6px;color:#cfcfc6;border:1px solid transparent}
+#mq a.on{background:#fff;color:#15150f}
+#mq .sep{width:1px;height:18px;background:#444;margin:0 4px}
+#mq label{display:flex;align-items:center;gap:6px;color:#cfcfc6;margin-left:auto}
+.stage{padding:22px 14px 60px;display:flex;justify-content:center}
+.screen{display:none;width:min(1280px,100%);background:var(--paper);border:1px solid #c9c6bf;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgb(0 0 0 / .12);min-height:720px}
+.screen.on{display:block}
+body.mobile .screen{width:390px}
+.note{width:min(1280px,100%);margin:0 auto 12px;background:#fff8dc;border:1px solid #ecd48a;border-radius:10px;padding:10px 14px;font-size:13px;color:#5c4300}
+body.mobile .note{width:390px}
+
+/* ───────── Coque espace de gestion ───────── */
+.shell{display:grid;grid-template-columns:224px 1fr;min-height:720px}
+.side{background:#f1efe9;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;color:var(--ink-2)}
+.side .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 16px}
+.side .grp{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:14px 10px 4px;font-weight:600}
+.side a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;font-size:13.5px;color:var(--ink-2)}
+.side a svg{width:16px;height:16px;opacity:.7}
+.side a.on{background:#fff;color:var(--ink);box-shadow:0 1px 0 rgb(0 0 0/.04)}
+.side a .n{margin-left:auto;font-size:11px;background:var(--crit-soft);color:var(--crit);border-radius:999px;padding:0 7px;font-weight:700}
+.side .me{margin-top:auto;padding:10px;border-top:1px solid var(--line);font-size:12.5px}
+.main{padding:26px 32px 48px;min-width:0}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.ph p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.mobnav{display:none}
+body.mobile .shell{grid-template-columns:1fr}
+body.mobile .side{display:none}
+body.mobile .main{padding:18px 14px 90px}
+body.mobile .mobnav{display:flex;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px 4px 10px;font-size:10.5px;color:var(--ink-2)}
+body.mobile .mobnav a{display:flex;flex-direction:column;align-items:center;gap:3px}
+body.mobile .mobnav a.on{color:var(--ink);font-weight:600}
+body.mobile .mobnav svg{width:20px;height:20px}
+body.mobile .ph{flex-direction:column;align-items:flex-start}
+body.mobile h1{font-size:28px}
+body.mobile .cols,body.mobile .cols3,body.mobile .cols4,body.mobile .kpis{grid-template-columns:1fr 1fr}
+body.mobile .cols,body.mobile .cols3{grid-template-columns:1fr}
+body.mobile .hide-m{display:none}
+body.mobile .topbar{display:flex}
+.topbar{display:none;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols3{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ───────── Tableau de bord ───────── */
+.todo{background:#fff;border:1px solid var(--line);border-radius:12px}
+.todo .it{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.todo .it:first-of-type{border-top:0}
+.todo .it .why{font-size:12.5px;color:var(--ink-2)}
+.todo .mark{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.mark.crit{background:var(--crit-soft);color:var(--crit)} .mark.warn{background:var(--warn-soft);color:var(--warn)} .mark.info{background:var(--accent-soft);color:var(--accent)}
+.kpis{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .v{font-family:var(--serif);font-size:30px;line-height:1;margin:6px 0 4px}
+.kpi.big .v{font-size:52px}
+.kpi .d{font-size:12px;color:var(--ink-2);display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}
+.kpi .d b{white-space:nowrap}
+.kpi .d b{color:var(--good);font-weight:600}
+.kpi .d b.down{color:var(--crit)}
+.spark{height:28px;width:100%;margin-top:8px}
+.strip{height:120px;display:flex;align-items:flex-end;gap:3px;padding:12px 4px 0}
+.strip{justify-content:space-between}
+.strip i{flex:none;width:3px;border-radius:2px;background:var(--ink-3);position:relative}
+.strip i:before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:inherit}
+.months{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);padding:6px 4px 0}
+
+/* ───────── Listes ───────── */
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:8px 11px;color:var(--ink-3);font-size:13.5px}
+.chip{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.month{position:sticky;top:0;background:var(--paper);padding:14px 4px 6px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.month h3{font-size:18px}
+.ev{display:grid;grid-template-columns:52px 4px 1fr auto;gap:12px;align-items:center;padding:10px 10px 10px 4px;border-radius:8px}
+.ev:hover{background:#fff}
+.ev .day{font-family:var(--serif);font-size:22px;line-height:1;text-align:center}
+.ev .day small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-top:2px}
+.ev .t{font-weight:600;font-size:14px}
+.ev .s{font-size:12.5px;color:var(--ink-2)}
+.ev .n{font-family:var(--serif);font-size:20px;text-align:right;min-width:60px}
+.ev .n small{display:block;font-family:var(--sans);font-size:10.5px;color:var(--ink-3)}
+body.mobile .ev{grid-template-columns:44px 4px 1fr auto}
+
+/* ───────── Public ───────── */
+.pub-head{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--line);background:#fff}
+.pub-head nav{display:flex;gap:22px;font-size:13.5px;color:var(--ink-2)}
+.hero{padding:56px 32px 40px;background:#15150f;color:#fff}
+.hero h1{font-size:64px;max-width:760px;line-height:1}
+.hero .lead{max-width:560px;color:#cfcfc6;font-size:17px;margin:18px 0 28px}
+.hero .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:820px}
+.hero .nums div{border-left:1px solid #3a3a33;padding-left:14px}
+.hero .nums b{font-family:var(--serif);font-weight:400;font-size:42px;display:block;line-height:1}
+.hero .nums span{font-size:12.5px;color:#aaaaa0}
+.pub-sec{padding:34px 32px}
+.comm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.comm .meta{font-size:12px;color:var(--ink-3)}
+body.mobile .hero{padding:34px 18px 28px} body.mobile .hero h1{font-size:38px} body.mobile .hero .nums{grid-template-columns:1fr 1fr}
+body.mobile .pub-head{padding:12px 16px} body.mobile .pub-head nav{display:none} body.mobile .pub-sec{padding:24px 16px}
+
+/* ───────── Connexion ───────── */
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:720px}
+.login .form{padding:48px 56px;display:flex;flex-direction:column}
+.login .art{background:#15150f;color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.login .art h2{font-size:38px;max-width:420px;line-height:1.1}
+body.mobile .login{grid-template-columns:1fr} body.mobile .login .art{display:none} body.mobile .login .form{padding:32px 20px}
+.testacc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:12.5px}
+.testacc code{font-size:12px;background:var(--paper);padding:1px 5px;border-radius:4px}
+
+/* ───────── Identité ───────── */
+.ident{padding:40px}
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+body.mobile .logos{grid-template-columns:1fr}
+.logo-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.logo-card .big{height:130px;display:grid;place-items:center;background:var(--paper);border-radius:10px}
+.logo-card .small{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--ink-3)}
+.wm{font-family:var(--serif);font-size:30px;letter-spacing:-.01em}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:58px;height:58px;border-radius:8px;border:1px solid rgb(0 0 0/.08);display:flex;align-items:flex-end;padding:4px;font-size:9px;color:#fff}
+.chat{max-width:760px;margin:0 auto}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.bubble.me{background:var(--accent-soft);border-color:#c2cfee;margin-left:80px}
+.tl{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:13px}
+.tl .bar{height:12px;border-radius:6px;background:var(--ink);position:relative}
+.tl .bar.warn{background:#e2b23b} .tl .bar.crit{background:#d35d55} .tl .bar.off{background:#c8c5bd}
+.tl .bar:after{content:"";position:absolute;right:0;top:0;bottom:0;width:18%;background:repeating-linear-gradient(135deg,rgb(255 255 255/.5) 0 3px,transparent 3px 6px);border-radius:0 6px 6px 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.step b{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink-3);display:block}
+body.mobile .steps{grid-template-columns:1fr 1fr}
+.pw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:.06em;background:#fff;border:1px dashed var(--line-2);border-radius:8px;padding:10px 14px;display:inline-block}
+.ai{border:1px solid #c2cfee;background:linear-gradient(180deg,#f3f6fd,#fff);border-radius:12px;padding:16px}
+.ai .tag{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.mic{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.rec{display:flex;align-items:center;gap:10px;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:10px 12px}
+.rec .wave{flex:1;height:26px;background:repeating-linear-gradient(90deg,var(--accent) 0 2px,transparent 2px 5px);opacity:.35;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div id="mq">
+  <b>Mémoria · maquette</b>
+  <a href="#identite">Identité</a><a href="#accueil">Accueil public</a><a href="#connexion">Connexion</a><a href="#premiere">1re connexion</a>
+  <span class="sep"></span>
+  <a href="#tdb">Tableau de bord</a><a href="#tdb-resp">TdB responsable</a><a href="#evenements">Événements</a><a href="#evenement">Fiche événement</a><a href="#nouveau">Nouvel événement</a><a href="#communaute">Communauté</a><a href="#conventions">Conventions</a><a href="#impact">Impact</a><a href="#assistant">Assistant</a><a href="#comptes">Comptes</a><a href="#journal">Journal</a><a href="#etats">États &amp; 404</a>
+  <label><input type="checkbox" id="mob"> mobile 390 px</label>
+</div>
+
+<div class="stage"><div style="width:100%;display:flex;flex-direction:column;align-items:center">
+<div class="note" id="note"></div>
+
+<!-- ═══════════════════ IDENTITÉ ═══════════════════ -->
+<section class="screen" id="identite" data-note="Trois candidats de logo. Tous gardent le capital existant (les fils colorés, le M) et fonctionnent à 16 px. Le mot-symbole est en Instrument Serif (licence libre OFL).">
+<div class="ident">
+  <p class="kicker">Identité</p>
+  <h1>Le registre et ses fils</h1>
+  <p class="muted" style="max-width:640px;margin:10px 0 28px">Couche stable : papier, encre, un bleu institutionnel à nous, titres à empattement. Couche vivante : un fil par communauté, un nœud par événement. Le logo naît de cette règle.</p>
+  <div class="logos">
+    <div class="logo-card">
+      <p class="kicker">A · Le fil</p>
+      <div class="big">
+        <svg width="150" height="100" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6" cy="9" r="3.2" fill="#257de0"/><circle cx="18" cy="23" r="3.2" fill="#f47230"/><circle cx="30" cy="9" r="3.2" fill="#00b894"/><circle cx="42" cy="23" r="3.2" fill="#ee7fac"/><circle cx="54" cy="9" r="3.2" fill="#f2a600"/></svg>
+      </div>
+      <div class="row"><svg width="22" height="22" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="wm">Mémoria</span></div>
+      <p class="muted" style="font-size:13px">Une ligne continue dessine le M ; les nœuds sont les événements. Le plus lisible en petit, le plus proche de l'idée « mémoire tissée ». <b>Mon choix.</b></p>
+    </div>
+    <div class="logo-card">
+      <p class="kicker">B · Les fils (évolution de l'actuel)</p>
+      <div class="big">
+        <svg width="150" height="100" viewBox="0 0 60 40">
+          <g stroke-width="3" stroke-linecap="round">
+          <line x1="8" y1="36" x2="8" y2="6" stroke="#15150f"/><line x1="8" y1="9" x2="8" y2="6" stroke="#257de0"/>
+          <line x1="15" y1="36" x2="15" y2="14" stroke="#15150f"/><line x1="15" y1="17" x2="15" y2="14" stroke="#f47230"/>
+          <line x1="22" y1="36" x2="22" y2="22" stroke="#15150f"/><line x1="22" y1="25" x2="22" y2="22" stroke="#00b894"/>
+          <line x1="30" y1="36" x2="30" y2="16" stroke="#15150f"/><line x1="30" y1="19" x2="30" y2="16" stroke="#f2a600"/>
+          <line x1="38" y1="36" x2="38" y2="22" stroke="#15150f"/><line x1="38" y1="25" x2="38" y2="22" stroke="#ee7fac"/>
+          <line x1="45" y1="36" x2="45" y2="14" stroke="#15150f"/><line x1="45" y1="17" x2="45" y2="14" stroke="#6a4ce2"/>
+          <line x1="52" y1="36" x2="52" y2="6" stroke="#15150f"/><line x1="52" y1="9" x2="52" y2="6" stroke="#ec4647"/>
+          </g></svg>
+      </div>
+      <div class="row"><svg width="22" height="22" viewBox="0 0 60 40"><g stroke="#15150f" stroke-width="6" stroke-linecap="round"><line x1="8" y1="36" x2="8" y2="6"/><line x1="19" y1="36" x2="19" y2="18"/><line x1="30" y1="36" x2="30" y2="12"/><line x1="41" y1="36" x2="41" y2="18"/><line x1="52" y1="36" x2="52" y2="6"/></g><g stroke-width="6" stroke-linecap="round"><line x1="8" y1="9" x2="8" y2="6" stroke="#257de0"/><line x1="30" y1="15" x2="30" y2="12" stroke="#f2a600"/><line x1="52" y1="9" x2="52" y2="6" stroke="#ec4647"/></g></svg><span class="wm">Mémoria</span></div>
+      <p class="muted" style="font-size:13px">Tes barres, sorties de leur boîte noire : encre avec une pointe de couleur. Sobre, mais le M se lit moins vite.</p>
+    </div>
+    <div class="logo-card">
+      <p class="kicker">C · Le nœud</p>
+      <div class="big"><span class="wm" style="font-size:54px;position:relative">Mémor<span style="position:relative">i<span style="position:absolute;left:50%;top:9px;width:11px;height:11px;border-radius:50%;background:#1d3f8f;transform:translateX(-50%)"></span></span>a</span></div>
+      <div class="row"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#15150f"/><text x="12" y="18" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="17" fill="#fff">M</text><circle cx="18" cy="6" r="2.6" fill="#5b7fd6"/></svg><span class="wm">Mémoria</span></div>
+      <p class="muted" style="font-size:13px">Mot-symbole seul, le point du i devient un nœud bleu. Le plus institutionnel, le moins « communauté ».</p>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:26px">
+    <div class="card" style="padding:18px">
+      <p class="kicker">Couleurs</p>
+      <div class="swatches" style="margin-top:10px">
+        <div class="sw" style="background:#f7f5f0;color:#555">papier</div><div class="sw" style="background:#15150f">encre</div><div class="sw" style="background:#1d3f8f">bleu IF*</div><div class="sw" style="background:#1b7f3b">bon</div><div class="sw" style="background:#9a5b00">attention</div><div class="sw" style="background:#b3261e">critique</div>
+      </div>
+      <p class="hint" style="margin-top:8px">* notre bleu, pas celui de la charte officielle. Les huit couleurs des communautés restent inchangées : elles sont la couche vivante.</p>
+    </div>
+    <div class="card" style="padding:18px">
+      <p class="kicker">Typographie</p>
+      <p class="serif" style="font-size:30px;margin-top:8px">Instrument Serif pour les titres et les chiffres</p>
+      <p style="margin:6px 0 0">Texte et interface en police système : zéro octet téléchargé. Le serif pèse environ 25 Ko, chargé une fois.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ ACCUEIL PUBLIC ═══════════════════ -->
+<section class="screen" id="accueil" data-note="Accueil public : l'ordre ne change pas (problème → chiffres → fil → agenda → communautés), la hiérarchie oui : un seul titre serif, des chiffres plus grands, moins de bruit.">
+<div class="pub-head">
+  <div class="row"><svg width="22" height="22" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="serif" style="font-size:20px">Mémoria</span><span class="faint hide-m" style="font-size:12px;margin-left:4px">Institut français du Togo</span></div>
+  <nav><a>Communautés</a><a>Agenda</a><a>Vitrine 3D</a></nav>
+  <a class="btn sm">Espace de gestion</a>
+</div>
+<div class="hero">
+  <p class="kicker" style="color:#8a8a80">Lomé · depuis 2025</p>
+  <h1>La mémoire vivante des communautés tech de Lomé.</h1>
+  <p class="lead">Ateliers, meetups, hackathons, formations : chaque événement accueilli à l'Institut est archivé, mesuré et raconté.</p>
+  <div class="nums"><div><b>6 727</b><span>participants</span></div><div><b>137</b><span>événements</span></div><div><b>80 %</b><span>de jeunes 15–35 ans</span></div><div><b>8</b><span>communautés</span></div></div>
+  <div class="strip" style="height:110px;margin-top:30px">
+    <i style="height:60%;background:#ee7fac"></i><i style="height:35%;background:#257de0"></i><i style="height:80%;background:#00b894"></i><i style="height:20%;background:#f47230"></i><i style="height:55%;background:#6a4ce2"></i><i style="height:45%;background:#008a17"></i><i style="height:70%;background:#f2a600"></i><i style="height:30%;background:#ec4647"></i><i style="height:65%;background:#257de0"></i><i style="height:40%;background:#ee7fac"></i><i style="height:85%;background:#00b894"></i><i style="height:25%;background:#f47230"></i><i style="height:50%;background:#6a4ce2"></i><i style="height:75%;background:#f2a600"></i><i style="height:35%;background:#008a17"></i><i style="height:60%;background:#257de0"></i><i style="height:45%;background:#ec4647"></i><i style="height:90%;background:#00b894"></i><i style="height:30%;background:#ee7fac"></i><i style="height:55%;background:#f47230"></i><i style="height:20%;background:#555;opacity:.5"></i><i style="height:20%;background:#555;opacity:.5"></i>
+  </div>
+  <p style="font-size:12px;color:#8a8a80;margin:8px 0 22px">Chaque fil est un événement ; sa hauteur, le nombre de participants.</p>
+  <div class="row"><a class="btn" style="background:#fff;color:#15150f">Explorer la vitrine 3D →</a><a class="btn" style="background:transparent;color:#fff;border-color:#555">Les communautés</a></div>
+</div>
+<div class="pub-sec">
+  <div class="ph"><div><p class="kicker">Agenda</p><h2>À venir à l'Institut</h2></div><a class="muted" style="font-size:13px">Tout l'agenda →</a></div>
+  <div class="cols4" style="grid-template-columns:repeat(3,1fr)">
+    <div class="comm"><div class="thread" style="background:#ee7fac"></div><span class="kicker">19 déc. · 09:00</span><b>Conférence : protéger ses données personnelles</b><span class="meta">Cyber Sentinelles TG · Jardin</span></div>
+    <div class="comm"><div class="thread" style="background:#00b894"></div><span class="kicker">19 déc. · 09:00</span><b>Data Night : retours d'expérience</b><span class="meta">Datalab Lomé · Auditorium</span></div>
+    <div class="comm"><div class="thread" style="background:#f47230"></div><span class="kicker">19 déc. · 15:00</span><b>Rencontre : parcours de femmes dans la tech</b><span class="meta">TechSœurs Togo · Salle de conférence</span></div>
+  </div>
+  <div class="ph" style="margin-top:34px"><div><p class="kicker">Réseau</p><h2>Huit communautés partenaires</h2></div></div>
+  <div class="cols4">
+    <div class="comm"><div class="thread" style="background:#ee7fac"></div><b>Cyber Sentinelles TG</b><span class="muted" style="font-size:13px">Cybersécurité, CTF, sensibilisation</span><span class="meta">21 événements · 1 305 participants · prochain le 19 déc.</span></div>
+    <div class="comm"><div class="thread" style="background:#00b894"></div><b>Datalab Lomé</b><span class="muted" style="font-size:13px">Données, IA, open data</span><span class="meta">20 événements · 1 165 participants · prochain le 19 déc.</span></div>
+    <div class="comm"><div class="thread" style="background:#257de0"></div><b>Lomé JS Collective</b><span class="muted" style="font-size:13px">JavaScript, TypeScript, web</span><span class="meta">17 événements · 1 194 participants · prochain le 26 déc.</span></div>
+    <div class="comm"><div class="thread" style="background:#f47230"></div><b>TechSœurs Togo</b><span class="muted" style="font-size:13px">Femmes dans la tech, mentorat</span><span class="meta">19 événements · 885 participants · prochain le 19 déc.</span></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ CONNEXION ═══════════════════ -->
+<section class="screen" id="connexion" data-note="Connexion : les trois erreurs possibles (identifiants, compte désactivé, trop de tentatives) sont dessinées, pas improvisées. Les comptes de test restent visibles pour le jury.">
+<div class="login">
+  <div class="form">
+    <div class="row"><svg width="24" height="24" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="serif" style="font-size:22px">Mémoria</span></div>
+    <div style="margin:auto 0;max-width:380px">
+      <h1 style="font-size:36px">Espace de gestion</h1>
+      <p class="muted" style="margin:8px 0 22px">Réservé à l'équipe de l'Institut et aux responsables des communautés partenaires.</p>
+      <label class="l">Adresse e-mail</label><input class="field" value="admin@memoria.demo">
+      <label class="l" style="margin-top:12px">Mot de passe</label><input class="field" type="password" value="••••••••••••">
+      <div class="badge crit" style="margin-top:10px;white-space:normal"><i></i>E-mail ou mot de passe incorrect. La tentative est inscrite au journal.</div>
+      <a class="btn primary" style="width:100%;margin-top:14px;justify-content:center">Se connecter</a>
+      <p class="hint" style="margin-top:10px">Pas d'inscription : les comptes sont créés par l'Institut. Session de 8 h.</p>
+      <p class="kicker" style="margin:26px 0 8px">Comptes de test (jury)</p>
+      <div class="grid" style="gap:8px">
+        <div class="testacc"><b>Admin Institut</b> · <code>admin@memoria.demo</code> · <code>Admin-IFT-2026</code><br><span class="faint">Tout le portail, conventions, journal, comptes</span></div>
+        <div class="testacc"><b>Responsable communauté</b> · <code>responsable@memoria.demo</code> · <code>Commu-IFT-2026</code><br><span class="faint">Lomé JS Collective uniquement</span></div>
+      </div>
+      <div style="margin-top:18px;display:grid;gap:6px">
+        <span class="badge warn" style="white-space:normal"><i></i>Variante : « Ce compte est désactivé. Contactez l'Institut. »</span>
+        <span class="badge warn" style="white-space:normal"><i></i>Variante : « Trop de tentatives. Réessayez dans une minute. »</span>
+      </div>
+    </div>
+  </div>
+  <div class="art">
+    <div class="strip" style="position:absolute;inset:0 0 200px 0;height:auto;align-items:flex-end;gap:10px;padding:40px">
+      <i style="height:40%;background:#257de0;opacity:.8"></i><i style="height:70%;background:#f47230;opacity:.8"></i><i style="height:55%;background:#00b894;opacity:.8"></i><i style="height:85%;background:#f2a600;opacity:.8"></i><i style="height:30%;background:#ee7fac;opacity:.8"></i><i style="height:65%;background:#008a17;opacity:.8"></i><i style="height:50%;background:#6a4ce2;opacity:.8"></i><i style="height:90%;background:#ec4647;opacity:.8"></i><i style="height:45%;background:#257de0;opacity:.8"></i><i style="height:75%;background:#00b894;opacity:.8"></i>
+    </div>
+    <h2>Chaque atelier, chaque convention, chaque jeune compté.</h2>
+    <p style="color:#aaaaa0;margin-top:10px">La mémoire des communautés tech de Lomé, réunie par l'Institut français du Togo.</p>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ PREMIÈRE CONNEXION ═══════════════════ -->
+<section class="screen" id="premiere" data-note="Première connexion : parcours en trois étapes, imposé après un mot de passe temporaire. Impossible d'atteindre l'espace sans l'avoir terminé.">
+<div class="login"><div class="form" style="grid-column:1/-1;max-width:560px;margin:0 auto;width:100%">
+  <div class="row"><svg width="24" height="24" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="serif" style="font-size:22px">Mémoria</span></div>
+  <div style="margin:auto 0">
+    <div class="steps" style="grid-template-columns:repeat(3,1fr);margin-bottom:26px">
+      <div class="step" style="border-color:var(--ink)"><b style="color:var(--ink)">1</b>Nouveau mot de passe</div><div class="step"><b>2</b>Vérifier votre fiche</div><div class="step"><b>3</b>Entrer dans l'espace</div>
+    </div>
+    <p class="kicker">Bienvenue, Afi</p>
+    <h1 style="font-size:34px">Choisissez votre mot de passe</h1>
+    <p class="muted" style="margin:8px 0 20px">Vous êtes rattachée à <b>TechSœurs Togo</b> comme responsable. Le mot de passe temporaire qui vous a été transmis ne sera plus valable.</p>
+    <label class="l">Mot de passe temporaire reçu</label><input class="field" type="password" value="••••••••••••••••">
+    <label class="l" style="margin-top:12px">Nouveau mot de passe <span class="faint">(10 caractères minimum)</span></label><input class="field" type="password" value="••••••••••••">
+    <div class="row" style="margin-top:6px;gap:6px"><span class="badge good"><i></i>12 caractères</span><span class="badge good"><i></i>différent de l'actuel</span></div>
+    <label class="l" style="margin-top:12px">Confirmer</label><input class="field" type="password" value="••••••••••••">
+    <a class="btn primary" style="width:100%;margin-top:18px;justify-content:center">Enregistrer et continuer →</a>
+    <p class="hint" style="margin-top:10px">Vos autres sessions éventuelles seront fermées. L'opération est inscrite au journal.</p>
+  </div>
+</div></div>
+</section>
+
+<!-- ═══════════════════ TABLEAU DE BORD ADMIN ═══════════════════ -->
+<section class="screen" id="tdb" data-note="Tableau de bord admin : zone 1 « À traiter » (triée par urgence, avec le motif et l'ancienneté), zone 2 « Vue d'ensemble » (un chiffre dominant, trois secondaires avec comparaison), zone 3 le fil. Tout le reste est derrière un lien.">
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div>
+    <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Aujourd'hui<span class="n">5</span></a>
+    <div class="grp">Registre</div>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>Communautés</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg>Événements</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>Conventions</a>
+    <div class="grp">Pilotage</div>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Impact &amp; bilans</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Assistant</a>
+    <div class="grp">Administration</div>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 7a4 4 0 1 1-3.9 5H4v3h3v2h3v-2l1.1-1A4 4 0 0 1 15 7z"/></svg>Comptes</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg>Journal</a>
+    <div class="me"><b style="color:var(--ink)">Admin Institut</b><br><span class="faint">admin@memoria.demo</span><br><a style="padding:4px 0;font-size:12px">Mon compte · Se déconnecter</a></div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><span class="serif" style="font-size:18px">Mémoria</span><span class="faint" style="font-size:12px">Admin Institut</span></div>
+    <div class="ph"><div><p class="kicker">Mercredi 9 décembre 2026</p><h1>Bonjour, Admin.</h1><p>Cinq choses attendent votre décision.</p></div><a class="btn primary">+ Nouvel événement</a></div>
+
+    <div class="cols3">
+      <div class="todo">
+        <div class="hd" style="display:flex;justify-content:space-between;padding:14px 16px 8px"><h3>À traiter</h3><span class="faint" style="font-size:12px">trié par urgence</span></div>
+        <div class="it"><span class="mark crit">!</span><div><b>Convention Makers du Golfe expirée</b><div class="why">Expirée depuis 162 jours · activités poursuivies à titre provisoire</div></div><a class="btn sm">Décider</a></div>
+        <div class="it"><span class="mark warn">▲</span><div><b>Préavis TechSœurs Togo dépassé</b><div class="why">Date limite dépassée de 38 j · échéance le 31 déc. · 2 500 000 FCFA</div></div><a class="btn sm">Renouveler</a></div>
+        <div class="it"><span class="mark warn">▲</span><div><b>Préavis Mobile Lomé Devs dépassé</b><div class="why">Dépassé de 8 j · tacite reconduction le 15 janv.</div></div><a class="btn sm">Voir</a></div>
+        <div class="it"><span class="mark warn">▲</span><div><b>Préavis Datalab Lomé dans 5 jours</b><div class="why">Date limite le 14 déc. · échéance le 14 mars 2027</div></div><a class="btn sm">Voir</a></div>
+        <div class="it"><span class="mark info">17</span><div><b>17 comptes rendus manquants</b><div class="why">Le plus ancien : atelier hygiène numérique, 17 oct. · 4 communautés concernées</div></div><a class="btn sm">Relancer</a></div>
+      </div>
+      <div class="card">
+        <div class="hd"><h3>Agenda</h3><a class="faint" style="font-size:12px">10 à venir →</a></div>
+        <div style="padding:0 6px 8px">
+          <div class="ev"><div class="day">19<small>déc.</small></div><div class="thread" style="height:34px;width:4px;background:#ee7fac"></div><div><div class="t">Conférence : protéger ses données</div><div class="s">Cyber Sentinelles TG · Jardin · 09:00</div></div></div>
+          <div class="ev"><div class="day">19<small>déc.</small></div><div class="thread" style="height:34px;width:4px;background:#00b894"></div><div><div class="t">Data Night : retours d'expérience</div><div class="s">Datalab Lomé · Auditorium · 09:00</div></div></div>
+          <div class="ev"><div class="day">26<small>déc.</small></div><div class="thread" style="height:34px;width:4px;background:#257de0"></div><div><div class="t">Atelier TypeScript pour débutants</div><div class="s">Lomé JS Collective · Jardin · 09:00</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="kicker" style="margin:26px 0 10px">Vue d'ensemble · 12 derniers mois</p>
+    <div class="kpis">
+      <div class="kpi big"><span class="muted">Participants</span><div class="v tnum">3 102</div><div class="d"><b>+12 %</b> vs 12 mois précédents · 63 événements</div><svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline fill="none" stroke="#15150f" stroke-width="1.5" points="0,20 18,10 36,16 54,12 72,9 90,14 108,6 126,11 144,20 162,8 180,5 200,24"/></svg></div>
+      <div class="kpi"><span class="muted">Jeunes 15–35 ans</span><div class="v tnum">80 %</div><div class="d"><b>+2 pts</b> · 2 488</div></div>
+      <div class="kpi"><span class="muted">Femmes</span><div class="v tnum">31 %</div><div class="d"><b class="down">−1 pt</b> · 963</div></div>
+      <div class="kpi"><span class="muted">Comptes rendus</span><div class="v tnum">73 %</div><div class="d">17 à rédiger</div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="hd"><h3>Le fil de mémoire</h3><a class="faint" style="font-size:12px">Impact &amp; bilans →</a></div>
+      <div class="strip"><i style="height:60%;background:#ee7fac"></i><i style="height:35%;background:#257de0"></i><i style="height:80%;background:#00b894"></i><i style="height:20%;background:#f47230"></i><i style="height:55%;background:#6a4ce2"></i><i style="height:45%;background:#008a17"></i><i style="height:70%;background:#f2a600"></i><i style="height:30%;background:#ec4647"></i><i style="height:65%;background:#257de0"></i><i style="height:40%;background:#ee7fac"></i><i style="height:85%;background:#00b894"></i><i style="height:25%;background:#f47230"></i><i style="height:50%;background:#6a4ce2"></i><i style="height:75%;background:#f2a600"></i><i style="height:35%;background:#008a17"></i><i style="height:60%;background:#257de0"></i><i style="height:45%;background:#ec4647"></i><i style="height:90%;background:#00b894"></i><i style="height:30%;background:#ee7fac"></i><i style="height:55%;background:#f47230"></i><i style="height:40%;background:#6a4ce2"></i><i style="height:70%;background:#f2a600"></i><i style="height:20%;background:#c8c5bd"></i><i style="height:20%;background:#c8c5bd"></i></div>
+      <div class="months"><span>janv.</span><span>mars</span><span>mai</span><span>juil.</span><span>sept.</span><span>nov.</span><span>janv. 27</span></div>
+      <div style="padding:8px 16px 14px" class="row"><span class="row" style="gap:6px;font-size:12px"><span class="dot" style="background:#ee7fac"></span>Cyber Sentinelles</span><span class="row" style="gap:6px;font-size:12px"><span class="dot" style="background:#00b894"></span>Datalab</span><span class="row" style="gap:6px;font-size:12px"><span class="dot" style="background:#257de0"></span>Lomé JS</span><span class="faint" style="font-size:12px">+ 5 · cliquer pour isoler</span></div>
+    </div>
+    <nav class="mobnav"><a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Aujourd'hui</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>Communautés</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg>Événements</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>Conventions</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Plus</a></nav>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ TDB RESPONSABLE ═══════════════════ -->
+<section class="screen" id="tdb-resp" data-note="Même système pour le responsable, périmètre réduit à sa communauté : pas de conventions, pas de journal, pas de comptes. Son « à traiter » parle de SES comptes rendus et de SON prochain événement.">
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 60 40"><path d="M6 34V9l12 14L30 9l12 14L54 9v25" fill="none" stroke="#15150f" stroke-width="5" stroke-linejoin="round"/><circle cx="6" cy="9" r="5" fill="#257de0"/><circle cx="30" cy="9" r="5" fill="#00b894"/><circle cx="54" cy="9" r="5" fill="#f2a600"/></svg><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div>
+    <a class="on">Aujourd'hui<span class="n">2</span></a>
+    <div class="grp">Lomé JS Collective</div><a>Ma communauté</a><a>Événements</a>
+    <div class="grp">Pilotage</div><a>Impact &amp; bilan</a><a>Assistant</a>
+    <div class="me"><b style="color:var(--ink)">Kossi Agbéko</b><br><span class="faint">Responsable · Lomé JS Collective</span></div>
+  </aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Mercredi 9 décembre 2026 · <span class="dot" style="background:#257de0"></span> Lomé JS Collective</p><h1>Bonjour, Kossi.</h1><p>Deux choses à faire avant l'atelier du 26.</p></div><a class="btn primary">+ Nouvel événement</a></div>
+    <div class="cols3">
+      <div class="todo">
+        <div class="hd" style="display:flex;justify-content:space-between;padding:14px 16px 8px"><h3>À traiter</h3></div>
+        <div class="it"><span class="mark info">1</span><div><b>Compte rendu manquant</b><div class="why">Open source : faire sa première contribution (#2) · 30 mai · dictez vos notes, l'IA rédige</div></div><a class="btn sm">Rédiger</a></div>
+        <div class="it"><span class="mark warn">▲</span><div><b>Résumé public absent pour l'atelier du 26 déc.</b><div class="why">Sans résumé, l'événement n'apparaît pas dans l'agenda public</div></div><a class="btn sm">Compléter</a></div>
+      </div>
+      <div class="card"><div class="hd"><h3>Prochain événement</h3></div><div style="padding:0 16px 16px"><div class="serif" style="font-size:24px">Atelier TypeScript pour débutants</div><p class="muted" style="margin:4px 0 10px">26 déc. · 09:00 · IFT — Jardin · 3 h</p><div class="row"><a class="btn sm">Modifier</a><a class="btn sm">Afficher le QR de présence</a></div></div></div>
+    </div>
+    <p class="kicker" style="margin:26px 0 10px">Ma communauté · 12 derniers mois</p>
+    <div class="kpis">
+      <div class="kpi big"><span class="muted">Participants</span><div class="v tnum">583</div><div class="d"><b>+9 %</b> · 8 événements · 73 en moyenne</div></div>
+      <div class="kpi"><span class="muted">Jeunes</span><div class="v">81 %</div><div class="d">473</div></div>
+      <div class="kpi"><span class="muted">Femmes</span><div class="v">24 %</div><div class="d"><b class="down">−3 pts</b> · 140</div></div>
+      <div class="kpi"><span class="muted">Comptes rendus</span><div class="v">88 %</div><div class="d">1 à rédiger</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ ÉVÉNEMENTS ═══════════════════ -->
+<section class="screen" id="evenements" data-note="Liste des événements : groupée par mois avec en-tête collant, 30 lignes par page, filtres repliés dans un bouton, recherche en premier. Chaque ligne : jour en grand, fil de la communauté, titre, participants.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui<span class="n">5</span></a><div class="grp">Registre</div><a>Communautés</a><a class="on">Événements</a><a>Conventions</a><div class="grp">Pilotage</div><a>Impact &amp; bilans</a><a>Assistant</a><div class="grp">Administration</div><a>Comptes</a><a>Journal</a></aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Registre</p><h1>Événements</h1><p>137 événements · 6 727 participants · depuis janvier 2025</p></div><div class="row"><a class="btn">Exporter</a><a class="btn primary">+ Nouvel événement</a></div></div>
+    <div class="filters"><div class="search">⌕ Rechercher un titre, un compte rendu…</div><span class="chip on">Tous</span><span class="chip">Réalisés</span><span class="chip">Planifiés</span><span class="chip">Sans compte rendu <b style="color:var(--crit)">17</b></span><a class="btn sm">Filtres ▾</a></div>
+    <div class="month"><h3>Décembre 2026</h3><span class="faint" style="font-size:12px">7 événements · 2 réalisés</span></div>
+    <div class="ev"><div class="day">30<small>déc.</small></div><div class="thread" style="height:38px;width:4px;background:#6a4ce2"></div><div><div class="t">Atelier : modéliser en 3D avec Blender (#6)</div><div class="s">Pixel &amp; Jeu Togo · Jardin · 09:30</div></div><span class="badge accent">Planifié</span></div>
+    <div class="ev"><div class="day">26<small>déc.</small></div><div class="thread" style="height:38px;width:4px;background:#257de0"></div><div><div class="t">Atelier TypeScript pour débutants (#3)</div><div class="s">Lomé JS Collective · Jardin · 09:00</div></div><span class="badge accent">Planifié</span></div>
+    <div class="ev"><div class="day">19<small>déc.</small></div><div class="thread" style="height:38px;width:4px;background:#ee7fac"></div><div><div class="t">Conférence : protéger ses données personnelles (#5)</div><div class="s">Cyber Sentinelles TG · Jardin · 09:00</div></div><span class="badge accent">Planifié</span></div>
+    <div class="ev"><div class="day">5<small>déc.</small></div><div class="thread" style="height:38px;width:4px;background:#008a17"></div><div><div class="t">Atelier : applications hors-ligne d'abord (#5)</div><div class="s">Mobile Lomé Devs · Médiathèque · <span class="badge warn" style="padding:0 6px"><i></i>compte rendu manquant</span></div></div><div class="n tnum">46<small>participants</small></div></div>
+    <div class="ev"><div class="day">2<small>déc.</small></div><div class="thread" style="height:38px;width:4px;background:#f2a600"></div><div><div class="t">Atelier Arduino : capteurs et premiers montages (#3)</div><div class="s">Makers du Golfe · Médiathèque</div></div><div class="n tnum">31<small>participants</small></div></div>
+    <div class="month"><h3>Novembre 2026</h3><span class="faint" style="font-size:12px">8 événements · 377 participants</span></div>
+    <div class="ev"><div class="day">28<small>nov.</small></div><div class="thread" style="height:38px;width:4px;background:#f47230"></div><div><div class="t">Rencontre : parcours de femmes dans la tech (#3)</div><div class="s">TechSœurs Togo · Salle de conférence</div></div><div class="n tnum">88<small>participants</small></div></div>
+    <div class="ev"><div class="day">22<small>nov.</small></div><div class="thread" style="height:38px;width:4px;background:#00b894"></div><div><div class="t">Initiation au machine learning avec Python (#4)</div><div class="s">Datalab Lomé · Auditorium · <span class="badge warn" style="padding:0 6px"><i></i>compte rendu manquant</span></div></div><div class="n tnum">63<small>participants</small></div></div>
+    <div class="ev"><div class="day">18<small>nov.</small></div><div class="thread" style="height:38px;width:4px;background:#ee7fac"></div><div><div class="t">CTF Lomé — capture the flag (#5)</div><div class="s">Cyber Sentinelles TG · Auditorium</div></div><div class="n tnum">86<small>participants</small></div></div>
+    <div class="ev"><div class="day">14<small>nov.</small></div><div class="thread" style="height:38px;width:4px;background:#6a4ce2"></div><div><div class="t">Game jam : 48 h (#3)</div><div class="s">Pixel &amp; Jeu Togo · Jardin</div></div><div class="n tnum">72<small>participants</small></div></div>
+    <div class="ev"><div class="day">8<small>nov.</small></div><div class="thread" style="height:38px;width:4px;background:#ec4647"></div><div><div class="t">Atelier : déployer sur le cloud (#2)</div><div class="s">Lomé Cloud Ops · Médiathèque</div></div><div class="n tnum">24<small>participants</small></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><span class="faint" style="font-size:12.5px">1–30 sur 137</span><div class="row"><a class="btn sm">← Plus récents</a><a class="btn sm">Plus anciens →</a></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ FICHE ÉVÉNEMENT ═══════════════════ -->
+<section class="screen" id="evenement" data-note="Fiche événement : les chiffres de participation portent leur origine (déclarés ou mesurés par QR), le compte rendu est en première position, l'IA signale ce qu'elle a rédigé.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Registre</div><a>Communautés</a><a class="on">Événements</a><a>Conventions</a><div class="grp">Pilotage</div><a>Impact &amp; bilans</a><a>Assistant</a></aside>
+  <div class="main">
+    <a class="faint" style="font-size:13px">← Événements</a>
+    <div class="thread" style="background:#ee7fac;margin:12px 0 14px;width:120px"></div>
+    <div class="ph"><div><p class="kicker"><span class="dot" style="background:#ee7fac"></span> Cyber Sentinelles TG · Hackathon · <span class="badge good"><i></i>Réalisé</span></p><h1>CTF Lomé — capture the flag (#5)</h1><p>Mercredi 18 novembre 2026 · 09:00 → 18:00 · IFT — Auditorium</p></div><div class="row"><a class="btn">Modifier</a><a class="btn danger">Supprimer</a></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><span class="muted">Participants</span><div class="v tnum">86</div><div class="d"><span class="badge good"><i></i>mesurés par QR · 79</span><span class="faint">+ 7 déclarés</span></div></div>
+      <div class="kpi"><span class="muted">Jeunes 15–35 ans</span><div class="v tnum">71 <small class="faint" style="font-size:16px">· 83 %</small></div><div class="d">mesuré</div></div>
+      <div class="kpi"><span class="muted">Femmes</span><div class="v tnum">28 <small class="faint" style="font-size:16px">· 33 %</small></div><div class="d">mesuré</div></div>
+    </div>
+    <div class="cols3" style="margin-top:14px">
+      <div class="card"><div class="hd"><h3>Compte rendu</h3><span class="badge accent"><i></i>rédigé par l'IA, relu le 19 nov.</span></div>
+        <div class="prose" style="padding:0 18px 18px;font-size:14.5px">
+          <h3 class="serif" style="font-size:19px;margin:6px 0">Déroulé</h3><p>Ouverture à 9 h par la présentation des règles, puis 8 h de compétition par équipes de trois sur 14 épreuves (web, crypto, forensique, OSINT). Deux pauses animées par les mentors.</p>
+          <h3 class="serif" style="font-size:19px;margin:12px 0 6px">Participation</h3><p>86 participants, dont 71 jeunes de 15 à 35 ans et 28 femmes. 19 équipes inscrites, 17 classées.</p>
+          <h3 class="serif" style="font-size:19px;margin:12px 0 6px">Points marquants</h3><p>Trois épreuves résolues par des équipes lycéennes ; une coupure réseau de 20 minutes compensée par un serveur local.</p>
+          <h3 class="serif" style="font-size:19px;margin:12px 0 6px">Suites à donner</h3><p>Atelier d'initiation demandé par 12 participants ; prévoir une édition en janvier.</p>
+        </div></div>
+      <div class="grid">
+        <div class="card"><div class="hd"><h3>Résumé public</h3></div><p style="padding:0 18px 16px;margin:0" class="muted">Compétition de cybersécurité ouverte à tous, 14 épreuves, mentors présents.</p><hr class="soft"><p style="padding:10px 18px" class="hint">Visible sur le portail public et la vitrine 3D.</p></div>
+        <div class="card"><div class="hd"><h3>Présence par QR</h3></div><div style="padding:0 18px 16px"><p class="muted" style="margin:0 0 8px">79 réponses anonymes entre 09:04 et 17:52. Aucune donnée nominative.</p><a class="btn sm">Voir la feuille de présence</a></div></div>
+        <div class="card"><div class="hd"><h3>Historique</h3></div><div style="padding:0 18px 14px;font-size:12.5px" class="muted">Créé le 10 nov. par Afi K. · modifié le 19 nov. · compte rendu IA relu</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ NOUVEL ÉVÉNEMENT ═══════════════════ -->
+<section class="screen" id="nouveau" data-note="Nouvel événement : trois étapes au lieu d'un long formulaire. Pour un événement passé, l'étape 2 commence par la dictée : c'est l'argument IA, il passe en premier. Le bouton d'enregistrement ne recouvre plus rien.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Registre</div><a>Communautés</a><a class="on">Événements</a></aside>
+  <div class="main">
+    <a class="faint" style="font-size:13px">← Événements</a>
+    <div class="ph" style="margin-top:8px"><div><p class="kicker">Nouvel événement</p><h1>Archiver un événement passé</h1><p>Ou <a style="text-decoration:underline">planifier un événement à venir</a> (titre, date, lieu : 30 secondes).</p></div></div>
+    <div class="steps" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px"><div class="step"><b style="color:var(--good)">✓</b>L'événement<br><span class="faint">CTF Lomé #6 · 18 janv. · Auditorium</span></div><div class="step" style="border-color:var(--ink)"><b style="color:var(--ink)">2</b>Participation et compte rendu</div><div class="step"><b>3</b>Relire et enregistrer</div></div>
+    <div class="cols3">
+      <div class="grid">
+        <div class="ai">
+          <p class="tag">✦ Dictez, l'IA rédige</p>
+          <p class="muted" style="margin:6px 0 12px">Racontez l'événement comme à un collègue. Les chiffres déclarés ci-contre sont repris tels quels ; aucune personne n'est nommée.</p>
+          <div class="rec"><span class="mic">●</span><div class="wave"></div><span class="faint tnum" style="font-size:12px">0:47</span></div>
+          <p style="font-size:13.5px;margin:12px 0 0;font-style:italic;color:var(--ink-2)">« …on a commencé vers 9 h avec les règles, ensuite 8 heures de compétition, beaucoup de lycéens cette fois, coupure réseau vers 14 h mais le serveur local a tenu, ils veulent un atelier d'initiation en janvier… »</p>
+          <div class="row" style="margin-top:14px"><a class="btn accent">Rédiger le compte rendu</a><span class="hint">ou tapez vos notes en vrac</span></div>
+        </div>
+        <div class="card"><div class="hd"><h3>Compte rendu</h3><span class="hint">Markdown accepté · relisez avant d'enregistrer</span></div><div style="padding:0 18px 18px"><div class="field" style="min-height:140px;color:var(--ink-3)">## Déroulé<br>- …</div></div></div>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="hd"><h3>Participation</h3><span class="hint">effectifs seulement</span></div>
+          <div style="padding:0 18px 16px" class="grid">
+            <div><label class="l">Total</label><input class="field" value="86"></div>
+            <div class="cols"><div><label class="l">Jeunes 15–35</label><input class="field" value="71"></div><div><label class="l">Femmes</label><input class="field" value="28"></div></div>
+            <div class="badge good" style="white-space:normal"><i></i>79 réponses QR déjà comptées : total pré-rempli, ajoutez les absents du scan.</div>
+          </div></div>
+        <div class="card"><div class="hd"><h3>Visibilité</h3></div><div style="padding:0 18px 16px"><label class="row" style="font-size:13.5px"><input type="checkbox" checked> Afficher sur le portail public</label><label class="l" style="margin-top:10px">Résumé public (une phrase)</label><input class="field" placeholder="Compétition de cybersécurité ouverte à tous…"></div></div>
+        <a class="btn primary" style="justify-content:center">Continuer vers la relecture →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ COMMUNAUTÉ ═══════════════════ -->
+<section class="screen" id="communaute" data-note="Fiche communauté : une page qui répond à « où en est cette communauté ? » : état de la convention (admin), prochain événement, référents avec consentement et date de conservation, historique.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Registre</div><a class="on">Communautés</a><a>Événements</a><a>Conventions</a></aside>
+  <div class="main">
+    <a class="faint" style="font-size:13px">← Communautés</a>
+    <div class="thread" style="background:#f47230;margin:12px 0 14px"></div>
+    <div class="ph"><div><p class="kicker">Hédzranawoé · depuis 2021 · <span class="badge good"><i></i>Active</span> · publique</p><h1>TechSœurs Togo</h1><p>Réseau de femmes dans la tech au Togo : mentorat, ateliers d'initiation au code et accompagnement vers l'emploi.</p></div><div class="row"><a class="btn">Modifier</a><a class="btn">Page publique ↗</a></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><span class="muted">Convention</span><div class="v" style="font-size:22px;margin-top:8px">IFT-CONV-2025-002</div><div class="d"><span class="badge warn"><i></i>préavis dépassé · fin le 31 déc.</span></div></div>
+      <div class="kpi"><span class="muted">Participants 12 mois</span><div class="v tnum">335</div><div class="d"><b>+6 %</b> · 6 événements</div></div>
+      <div class="kpi"><span class="muted">Jeunes · Femmes</span><div class="v tnum">78 % · 91 %</div><div class="d">sur 335</div></div>
+      <div class="kpi"><span class="muted">Prochain événement</span><div class="v" style="font-size:22px;margin-top:8px">19 déc.</div><div class="d">Rencontre : parcours de femmes (#4)</div></div>
+    </div>
+    <div class="cols3" style="margin-top:14px">
+      <div class="card"><div class="hd"><h3>Historique</h3><a class="faint" style="font-size:12px">19 événements →</a></div>
+        <div style="padding:0 8px 8px">
+          <div class="ev"><div class="day">28<small>nov.</small></div><div class="thread" style="height:34px;width:4px;background:#f47230"></div><div><div class="t">Rencontre : parcours de femmes dans la tech (#3)</div><div class="s">Meetup · Salle de conférence</div></div><div class="n tnum">88<small>participants</small></div></div>
+          <div class="ev"><div class="day">17<small>oct.</small></div><div class="thread" style="height:34px;width:4px;background:#f47230"></div><div><div class="t">Atelier : premier site web (#5)</div><div class="s">Atelier · Médiathèque</div></div><div class="n tnum">41<small>participants</small></div></div>
+          <div class="ev"><div class="day">12<small>sept.</small></div><div class="thread" style="height:34px;width:4px;background:#f47230"></div><div><div class="t">Mentorat : préparer un entretien tech (#2)</div><div class="s">Formation · Jardin</div></div><div class="n tnum">36<small>participants</small></div></div>
+        </div></div>
+      <div class="grid">
+        <div class="card"><div class="hd"><h3>Référents</h3><a class="btn sm">+ Ajouter</a></div>
+          <div style="padding:0 18px 14px;font-size:13.5px">
+            <div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>Afi Kodjo</b> · Présidente<br><span class="faint">afi@… · +228 9…</span><br><span class="badge good" style="margin-top:4px"><i></i>consentement 12/03/2025 · formulaire signé</span><br><span class="hint">à revoir avant le 12/03/2027</span></div>
+            <div style="padding:8px 0"><b>Dela Amouzou</b> · Trésorière<br><span class="faint">dela@…</span><br><span class="badge warn" style="margin-top:4px"><i></i>conservation échue le 02/11/2026</span> <a class="btn sm danger">Effacer</a></div>
+            <p class="hint" style="margin:8px 0 0">Jamais publiés, jamais transmis à l'IA.</p>
+          </div></div>
+        <div class="card"><div class="hd"><h3>Thèmes</h3></div><div style="padding:0 18px 14px" class="row"><span class="chip">Femmes dans la tech</span><span class="chip">Mentorat</span><span class="chip">Initiation</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ CONVENTIONS ═══════════════════ -->
+<section class="screen" id="conventions" data-note="Conventions : on garde la frise, qui est bonne. On ajoute en tête « ce qui se décide ce mois-ci » et on répond à la question avant de montrer la liste.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui<span class="n">5</span></a><div class="grp">Registre</div><a>Communautés</a><a>Événements</a><a class="on">Conventions</a></aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Registre confidentiel · admins uniquement · chaque consultation est journalisée</p><h1>Conventions</h1><p>8 conventions · 6 en vigueur · 8,7 M FCFA valorisés</p></div><a class="btn primary">+ Nouvelle convention <span class="faint" style="color:#aaa">· scan IA</span></a></div>
+    <div class="todo" style="margin-bottom:14px"><div class="hd" style="padding:12px 16px 6px"><h3>À décider ce mois-ci</h3></div>
+      <div class="it"><span class="mark crit">!</span><div><b>Makers du Golfe</b> · IFT-CONV-2024-007<div class="why">expirée depuis 162 j · renouvellement exprès · 600 000 FCFA</div></div><a class="btn sm">Renouveler ou clore</a></div>
+      <div class="it"><span class="mark warn">▲</span><div><b>TechSœurs Togo</b> · IFT-CONV-2025-002<div class="why">préavis dépassé de 38 j · fin le 31 déc. · 2 500 000 FCFA</div></div><a class="btn sm">Ouvrir</a></div>
+      <div class="it"><span class="mark warn">▲</span><div><b>Datalab Lomé</b> · IFT-CONV-2025-003<div class="why">date limite de préavis le 14 déc. (dans 5 j) · tacite reconduction</div></div><a class="btn sm">Ouvrir</a></div>
+    </div>
+    <div class="card"><div class="hd"><h3>Frise des échéances</h3><span class="faint" style="font-size:12px">2025 → 2029 · hachures = préavis</span></div>
+      <div style="padding:4px 18px 16px" class="grid">
+        <div class="tl"><span class="row"><span class="dot" style="background:#f2a600"></span>Makers du Golfe</span><div><div class="bar crit" style="width:40%;margin-left:4%"></div></div></div>
+        <div class="tl"><span class="row"><span class="dot" style="background:#f47230"></span>TechSœurs Togo</span><div><div class="bar warn" style="width:38%;margin-left:18%"></div></div></div>
+        <div class="tl"><span class="row"><span class="dot" style="background:#008a17"></span>Mobile Lomé Devs</span><div><div class="bar warn" style="width:36%;margin-left:22%"></div></div></div>
+        <div class="tl"><span class="row"><span class="dot" style="background:#ec4647"></span>Lomé Cloud Ops</span><div><div class="bar off" style="width:60%;margin-left:0"></div></div></div>
+        <div class="tl"><span class="row"><span class="dot" style="background:#ee7fac"></span>Cyber Sentinelles TG</span><div><div class="bar" style="width:42%;margin-left:20%"></div></div></div>
+        <div class="tl"><span class="row"><span class="dot" style="background:#6a4ce2"></span>Pixel &amp; Jeu Togo</span><div><div class="bar" style="width:42%;margin-left:38%"></div></div></div>
+      </div></div>
+    <div class="card" style="margin-top:14px"><table><thead><tr><th>Référence</th><th>Communauté</th><th>Échéance</th><th>Préavis</th><th>Montant</th><th>État</th></tr></thead><tbody>
+      <tr><td><b>IFT-CONV-2024-007</b></td><td>Makers du Golfe</td><td>30 juin 2026</td><td>1 mai 2026</td><td class="tnum">600 000</td><td><span class="badge crit"><i></i>Expirée</span></td></tr>
+      <tr><td><b>IFT-CONV-2025-002</b></td><td>TechSœurs Togo</td><td>31 déc. 2026</td><td>1 nov. 2026 · dépassé</td><td class="tnum">2 500 000</td><td><span class="badge warn"><i></i>Échéance proche</span></td></tr>
+      <tr><td><b>IFT-CONV-2025-004</b></td><td>Cyber Sentinelles TG</td><td>14 avr. 2027</td><td>13 févr. 2027</td><td class="tnum">900 000</td><td><span class="badge good"><i></i>En cours</span></td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ IMPACT ═══════════════════ -->
+<section class="screen" id="impact" data-note="Impact : le tableau « analyser », séparé du tableau « faire ». Le bilan rédigé par l'IA devient un livrable de premier rang : chaque chiffre du texte est vérifié contre la base et surligné s'il n'y figure pas.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Registre</div><a>Communautés</a><a>Événements</a><a>Conventions</a><div class="grp">Pilotage</div><a class="on">Impact &amp; bilans</a><a>Assistant</a></aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Pilotage</p><h1>Impact &amp; bilans</h1><p>Toutes les communautés · année 2026</p></div><div class="row"><span class="chip on">2026</span><span class="chip">2025</span><span class="chip">12 mois</span><a class="btn sm">Période et périmètre ▾</a></div></div>
+    <div class="kpis">
+      <div class="kpi big"><span class="muted">Participants</span><div class="v tnum">3 102</div><div class="d"><b>+12 %</b> vs 2025 · 63 événements réalisés</div><svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline fill="none" stroke="#15150f" stroke-width="1.5" points="0,20 18,10 36,16 54,12 72,9 90,14 108,6 126,11 144,20 162,8 180,5 200,24"/></svg></div>
+      <div class="kpi"><span class="muted">Jeunes</span><div class="v tnum">80 %</div><div class="d">2 488 · <b>+2 pts</b></div></div>
+      <div class="kpi"><span class="muted">Femmes</span><div class="v tnum">31 %</div><div class="d">963 · <b class="down">−1 pt</b></div></div>
+      <div class="kpi"><span class="muted">Chiffres mesurés</span><div class="v tnum">41 %</div><div class="d">par QR, le reste déclaré</div></div>
+    </div>
+    <div class="cols3" style="margin-top:14px">
+      <div class="card"><div class="hd"><h3>Bilan de la période</h3><span class="badge accent"><i></i>rédigé par l'IA · vérifié</span></div>
+        <div style="padding:0 18px 16px">
+          <div class="row" style="margin-bottom:12px"><span class="chip on">Rapport d'activité</span><span class="chip">Synthèse 1 page</span><span class="chip">Note aux partenaires</span><a class="btn accent sm" style="margin-left:auto">Rédiger</a></div>
+          <div class="prose" style="font-size:14.5px;border-top:1px solid var(--line);padding-top:12px">
+            <h3 class="serif" style="font-size:20px">Chiffres clés</h3><p>En 2026, les huit communautés partenaires ont accueilli <mark style="background:var(--good-soft);color:var(--good);padding:0 3px;border-radius:3px">3 102 participants</mark> sur <mark style="background:var(--good-soft);color:var(--good);padding:0 3px;border-radius:3px">63 événements</mark>, dont <mark style="background:var(--good-soft);color:var(--good);padding:0 3px;border-radius:3px">80 %</mark> de jeunes de 15 à 35 ans. La fréquentation moyenne s'établit à <mark style="background:var(--crit-soft);color:var(--crit);padding:0 3px;border-radius:3px;text-decoration:underline wavy">52 participants</mark> par événement.</p>
+            <p class="hint">● vert : chiffre retrouvé dans la base · ● rouge : chiffre absent ou différent (ici la base dit 49), à corriger avant diffusion.</p>
+          </div>
+          <div class="row" style="margin-top:12px"><a class="btn sm">Copier</a><a class="btn sm">Markdown</a><a class="btn sm">Imprimer / PDF</a><a class="btn sm">Envoyer vers Notion</a></div>
+        </div></div>
+      <div class="grid">
+        <div class="card"><div class="hd"><h3>Par communauté</h3></div><div style="padding:0 18px 14px;font-size:13px" class="grid">
+          <div class="row"><span class="dot" style="background:#ee7fac"></span><span style="flex:1">Cyber Sentinelles TG</span><b class="tnum">615</b></div><div class="thread" style="background:#ee7fac;width:100%"></div>
+          <div class="row"><span class="dot" style="background:#257de0"></span><span style="flex:1">Lomé JS Collective</span><b class="tnum">583</b></div><div class="thread" style="background:#257de0;width:95%"></div>
+          <div class="row"><span class="dot" style="background:#00b894"></span><span style="flex:1">Datalab Lomé</span><b class="tnum">569</b></div><div class="thread" style="background:#00b894;width:92%"></div>
+          <div class="row"><span class="dot" style="background:#6a4ce2"></span><span style="flex:1">Pixel &amp; Jeu Togo</span><b class="tnum">361</b></div><div class="thread" style="background:#6a4ce2;width:58%"></div>
+        </div></div>
+        <div class="card"><div class="hd"><h3>Exports</h3></div><div style="padding:0 18px 14px" class="row"><a class="btn sm">CSV</a><a class="btn sm">Markdown</a><a class="btn sm">Notion</a></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ ASSISTANT ═══════════════════ -->
+<section class="screen" id="assistant" data-note="Assistant : plus d'écran vide. Les questions d'exemple sont des cartes qui lancent la réponse ; la réponse cite ses sources (événements) ; sans clé, le mode repli est annoncé mais la page reste utile.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Pilotage</div><a>Impact &amp; bilans</a><a class="on">Assistant</a></aside>
+  <div class="main"><div class="chat">
+    <div class="ph"><div><p class="kicker">Pilotage</p><h1>Interroger l'archive</h1><p>Réponses à partir des données que vous avez le droit de voir. Jamais les coordonnées des référents.</p></div></div>
+    <div class="bubble me">Quelle communauté a touché le plus de jeunes cette année ?</div>
+    <div class="bubble"><p style="margin:0 0 8px"><b>Cyber Sentinelles TG</b>, avec 474 jeunes de 15 à 35 ans sur 615 participants en 2026 (77 %). Viennent ensuite Lomé JS Collective (473 jeunes, 81 %) et Datalab Lomé (455, 80 %).</p><p class="hint" style="margin:0">Sources : 21 événements réalisés en 2026 · <a style="text-decoration:underline">CTF Lomé #5</a>, <a style="text-decoration:underline">Conférence données personnelles #4</a>, … · <span class="badge accent"><i></i>chiffres vérifiés</span></p></div>
+    <div class="cols" style="margin:18px 0"><div class="card" style="padding:12px 14px;font-size:13.5px">Quelles conventions arrivent à échéance d'ici trois mois ?</div><div class="card" style="padding:12px 14px;font-size:13.5px">Quels événements n'ont pas de compte rendu ?</div></div>
+    <div class="rec"><span class="mic">●</span><input class="field" style="border:0;padding:4px 0" placeholder="Posez une question, ou dictez-la…"><a class="btn primary sm">Envoyer</a></div>
+    <p class="hint" style="margin-top:8px">Variante sans clé : bandeau « IA en repli : recherche par mots-clés », même mise en page.</p>
+  </div></div>
+</div>
+</section>
+
+<!-- ═══════════════════ COMPTES ═══════════════════ -->
+<section class="screen" id="comptes" data-note="Comptes : création en une étape, mot de passe temporaire affiché une seule fois dans un encadré conçu pour ça (copie, mention « transmettre de vive voix »), désactivation avec conséquence annoncée.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Administration</div><a class="on">Comptes</a><a>Journal</a></aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Administration</p><h1>Comptes</h1><p>4 comptes · 2 admins · 2 responsables · aucune inscription libre</p></div><a class="btn primary">+ Nouveau compte</a></div>
+    <div class="card" style="border-color:#c2cfee;margin-bottom:14px"><div class="hd"><h3>Compte créé pour Afi Kodjo</h3><span class="badge warn"><i></i>affiché une seule fois</span></div>
+      <div style="padding:0 18px 18px" class="row"><div><span class="pw">Kx7Qe-m4Tzp-Wb9</span></div><a class="btn sm">Copier</a><p class="hint" style="margin:0">Transmettez-le de vive voix ou par un canal sûr. Afi devra le changer à sa première connexion ; il ne sera plus affiché.</p></div></div>
+    <div class="card"><table><thead><tr><th>Nom</th><th>Rôle</th><th>Périmètre</th><th>Dernière connexion</th><th></th></tr></thead><tbody>
+      <tr><td><b>Admin Institut</b><br><span class="faint">admin@memoria.demo</span></td><td>Admin</td><td>Tout le portail</td><td>aujourd'hui, 22:06</td><td class="row" style="justify-content:flex-end"><a class="btn sm">Nouveau mot de passe</a></td></tr>
+      <tr><td><b>Kossi Agbéko</b><br><span class="faint">responsable@memoria.demo</span></td><td>Responsable</td><td><span class="dot" style="background:#257de0"></span> Lomé JS Collective</td><td>6 déc.</td><td class="row" style="justify-content:flex-end"><a class="btn sm">Nouveau mot de passe</a><a class="btn sm danger">Désactiver</a></td></tr>
+      <tr><td><b>Afi Kodjo</b><br><span class="faint">techsoeurs@memoria.demo</span></td><td>Responsable</td><td><span class="dot" style="background:#f47230"></span> TechSœurs Togo</td><td><span class="badge warn"><i></i>jamais · mot de passe temporaire</span></td><td class="row" style="justify-content:flex-end"><a class="btn sm danger">Désactiver</a></td></tr>
+      <tr style="opacity:.55"><td><b>Yao Mensah</b><br><span class="faint">yao@…</span></td><td>Responsable</td><td>Makers du Golfe</td><td>14 août</td><td class="row" style="justify-content:flex-end"><span class="badge"><i></i>désactivé</span><a class="btn sm">Réactiver</a></td></tr>
+    </tbody></table></div>
+    <p class="hint" style="margin-top:10px">Désactiver ferme immédiatement toutes les sessions de la personne. Tout est inscrit au journal.</p>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ JOURNAL ═══════════════════ -->
+<section class="screen" id="journal" data-note="Journal : lisible comme un registre. Les accès refusés et échecs en série remontent en tête dans un encadré « à surveiller », le reste est chronologique.">
+<div class="shell">
+  <aside class="side"><div class="brand"><span class="serif" style="font-size:19px;color:var(--ink)">Mémoria</span></div><a>Aujourd'hui</a><div class="grp">Administration</div><a>Comptes</a><a class="on">Journal</a></aside>
+  <div class="main">
+    <div class="ph"><div><p class="kicker">Administration · ajout seul, aucune modification possible</p><h1>Journal d'audit</h1><p>312 entrées · adresses IP tronquées</p></div><div class="row"><span class="chip on">30 jours</span><span class="chip">Accès refusés</span><span class="chip">Connexions</span><span class="chip">Conventions</span><a class="btn sm">Filtres ▾</a></div></div>
+    <div class="todo" style="margin-bottom:14px"><div class="hd" style="padding:12px 16px 6px"><h3>À surveiller</h3></div>
+      <div class="it"><span class="mark crit">3</span><div><b>3 accès refusés en 2 jours · responsable@memoria.demo</b><div class="why">/espace/conventions (×2), /espace/journal · journalisés, page « introuvable » servie</div></div><a class="btn sm">Voir le compte</a></div>
+      <div class="it"><span class="mark warn">5</span><div><b>5 échecs de connexion · inconnu@exemple.tg</b><div class="why">8 déc., 22:05 → 22:07 · limitation déclenchée</div></div><a class="btn sm">Détails</a></div>
+    </div>
+    <div class="card"><table><thead><tr><th>Date</th><th>Action</th><th>Détail</th><th>Par</th><th>IP</th></tr></thead><tbody>
+      <tr><td class="tnum">9 déc., 22:06</td><td><span class="badge">auth.login</span></td><td>Connexion réussie</td><td>admin@memoria.demo<br><span class="faint">admin</span></td><td class="faint">196.168.12.0</td></tr>
+      <tr><td class="tnum">9 déc., 21:58</td><td><span class="badge crit"><i></i>access.denied</span></td><td>Tentative d'accès à /espace/conventions</td><td>responsable@memoria.demo<br><span class="faint">responsable</span></td><td class="faint">41.207.0.0</td></tr>
+      <tr><td class="tnum">8 déc., 22:05</td><td><span class="badge crit"><i></i>auth.failed</span></td><td>Échec de connexion</td><td>inconnu@exemple.tg</td><td class="faint">—</td></tr>
+      <tr><td class="tnum">6 déc., 22:05</td><td><span class="badge">event.update</span></td><td>Mise à jour du compte rendu « Open source #2 »</td><td>responsable@memoria.demo</td><td class="faint">41.207.0.0</td></tr>
+      <tr><td class="tnum">30 nov., 22:05</td><td><span class="badge warn"><i></i>convention.view</span></td><td>Consultation de la convention IFT-CONV-2025-002</td><td>admin@memoria.demo</td><td class="faint">196.168.12.0</td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════ ÉTATS ═══════════════════ -->
+<section class="screen" id="etats" data-note="Les états que tout le monde oublie : introuvable (y compris accès refusé, indiscernable), erreur, vide, IA en repli, session expirée. Dessinés une fois, réutilisés partout.">
+<div class="ident">
+  <p class="kicker">États transversaux</p>
+  <div class="cols" style="margin-top:14px">
+    <div class="card" style="padding:40px;text-align:center"><p class="kicker">404</p><h2 style="font-size:30px;margin:8px 0">Page introuvable</h2><p class="muted">Cette page n'existe pas, ou vous n'y avez pas accès. Même réponse dans les deux cas.</p><a class="btn" style="margin-top:12px">Retour au tableau de bord</a></div>
+    <div class="card" style="padding:40px;text-align:center"><p class="kicker">Session</p><h2 style="font-size:30px;margin:8px 0">Votre session a expiré</h2><p class="muted">Après 8 heures, ou parce qu'un administrateur a fermé vos sessions. Reconnectez-vous ; rien n'a été perdu.</p><a class="btn primary" style="margin-top:12px">Se reconnecter</a></div>
+    <div class="empty"><p class="serif" style="font-size:22px;margin:0 0 6px">Aucun événement pour cette période</p><p class="muted" style="margin:0 0 12px">Élargissez la période, ou archivez le premier événement de la communauté.</p><a class="btn primary sm">+ Nouvel événement</a></div>
+    <div class="card" style="padding:18px"><div class="badge warn" style="white-space:normal;margin-bottom:10px"><i></i>IA en repli sur ce déploiement : mise en forme automatique sans modèle. Relisez et complétez.</div><p class="muted" style="margin:0;font-size:13px">Le même composant sert au compte rendu, au bilan, à l'assistant et au scan de convention. Il dit ce qui a répondu (modèle ou repli) : l'en-tête <code>X-Memoria-AI</code> existe déjà.</p></div>
+    <div class="card" style="padding:18px"><p class="kicker">Confirmation destructive</p><h3 style="margin:8px 0 4px">Effacer les données de Dela Amouzou ?</h3><p class="muted" style="margin:0 0 12px;font-size:13.5px">Nom, fonction, e-mail et téléphone seront supprimés définitivement. L'opération est inscrite au journal (droit à l'effacement).</p><div class="row"><a class="btn danger sm">Effacer définitivement</a><a class="btn sm">Annuler</a></div></div>
+    <div class="card" style="padding:18px"><p class="kicker">Chargement</p><div style="height:14px;width:60%;background:var(--line);border-radius:6px;margin:12px 0 8px"></div><div style="height:14px;width:85%;background:var(--line);border-radius:6px;margin-bottom:8px"></div><div style="height:14px;width:40%;background:var(--line);border-radius:6px"></div><p class="hint" style="margin:10px 0 0">Espace réservé pour éviter les sauts de mise en page sur connexion lente.</p></div>
+  </div>
+</div>
+</section>
+
+</div></div>
+
+<script>
+const links=[...document.querySelectorAll('#mq a')];
+function show(){
+  const id=(location.hash||'#identite').slice(1);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+  const s=document.getElementById(id); document.getElementById('note').textContent=s?s.dataset.note:'';
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',show); show();
+document.getElementById('mob').addEventListener('change',e=>document.body.classList.toggle('mobile',e.target.checked));
+</script>
+</body>
+</html>
