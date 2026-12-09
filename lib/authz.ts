@@ -1,0 +1,93 @@
+import "server-only";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { redirect, notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { auth } from "@/lib/auth";
+import { db, ensureDb } from "@/lib/db";
+import { user as userTable, auditLog } from "@/db/schema";
+
+import { canAccessConventions, canManageCommunity as canManage, maskIp, type Role } from "@/lib/permissions";
+export type { Role };
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  communityId: string | null;
+};
+
+/** Utilisateur connecté (relu en base à chaque requête : un compte désactivé perd l'accès immédiatement). */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  await ensureDb();
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const [u] = await db.select().from(userTable).where(eq(userTable.id, session.user.id)).limit(1);
+  if (!u || !u.active) return null;
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role === "admin" ? "admin" : "responsable",
+    communityId: u.communityId,
+  };
+});
+
+export async function requireUser(): Promise<CurrentUser> {
+  const u = await getCurrentUser();
+  if (!u) redirect("/connexion");
+  return u;
+}
+
+/**
+ * Garde Admin Institut. Utilisée dans CHAQUE fonction d'accès aux conventions,
+ * en plus du contrôle de route : défense en profondeur.
+ * Un non-admin reçoit une 404 (on ne révèle même pas l'existence de la ressource).
+ */
+export async function requireAdmin(): Promise<CurrentUser> {
+  const u = await requireUser();
+  if (!canAccessConventions(u)) {
+    await audit(u, "access.denied", { summary: "Tentative d'accès à une zone réservée aux admins" });
+    notFound();
+  }
+  return u;
+}
+
+/** Un responsable n'agit que sur SA communauté. */
+export function canManageCommunity(u: CurrentUser, communityId: string) {
+  return canManage(u, communityId);
+}
+
+export async function requireCommunityAccess(communityId: string): Promise<CurrentUser> {
+  const u = await requireUser();
+  if (!canManageCommunity(u, communityId)) {
+    await audit(u, "access.denied", { entityType: "community", entityId: communityId, summary: "Accès hors périmètre refusé" });
+    notFound();
+  }
+  return u;
+}
+
+/** Journal des actions sensibles (append-only). */
+export async function audit(
+  u: Pick<CurrentUser, "id" | "email" | "role"> | null,
+  action: string,
+  opts: { entityType?: string; entityId?: string | null; summary?: string } = {},
+) {
+  let ip: string | null = null;
+  try {
+    const h = await headers();
+    ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip");
+  } catch {
+    /* hors requête */
+  }
+  await db.insert(auditLog).values({
+    actorId: u?.id ?? null,
+    actorEmail: u?.email ?? null,
+    actorRole: u?.role ?? null,
+    action,
+    entityType: opts.entityType ?? null,
+    entityId: opts.entityId ?? null,
+    summary: opts.summary ?? "",
+    ip: maskIp(ip),
+  });
+}
