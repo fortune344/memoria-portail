@@ -1,7 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq, gte, lte, sql, inArray, type SQL } from "drizzle-orm";
 import { db, ensureDb } from "@/lib/db";
-import { communities, events, referents } from "@/db/schema";
+import { communities, eventCheckins, events, referents } from "@/db/schema";
+import { previousPeriod, retainedCounts, trainingHours, type CheckinAgg } from "@/lib/impact";
 
 /* ───────────── Communautés ───────────── */
 
@@ -14,13 +15,16 @@ export async function listCommunities(opts: { publicOnly?: boolean; ids?: string
     .select({
       c: communities,
       events: sql<number>`(select count(*)::int from ${events} e where e.community_id = "communities"."id" and e.status = 'realise')`,
-      participants: sql<number>`(select coalesce(sum(e.participants_total),0)::int from ${events} e where e.community_id = "communities"."id" and e.status = 'realise')`,
       lastEvent: sql<string | null>`(select max(e.starts_at)::text from ${events} e where e.community_id = "communities"."id" and e.status = 'realise')`,
     })
     .from(communities)
     .where(where.length ? and(...where) : undefined)
     .orderBy(asc(communities.name));
-  return rows.map((r) => ({ ...r.c, eventsCount: r.events, participants: r.participants, lastEvent: r.lastEvent }));
+  // Participants : même règle que partout ailleurs (chiffre retenu entre mesuré et déclaré).
+  const done = await listEvents({ status: "realise", limit: 10000 });
+  const byCommunity = new Map<string, number>();
+  for (const e of done) byCommunity.set(e.communityId, (byCommunity.get(e.communityId) ?? 0) + e.retained.total);
+  return rows.map((r) => ({ ...r.c, eventsCount: r.events, participants: byCommunity.get(r.c.id) ?? 0, lastEvent: r.lastEvent }));
 }
 
 export async function getCommunityBySlug(slug: string) {
@@ -84,13 +88,37 @@ export async function listEvents(f: EventFilters = {}) {
     .where(where.length ? and(...where) : undefined)
     .orderBy(f.order === "asc" ? asc(events.startsAt) : desc(events.startsAt))
     .limit(f.limit ?? 500);
-  return rows.map((r) => ({
-    ...r.e,
-    communityName: r.communityName,
-    communitySlug: r.communitySlug,
-    communityColor: r.communityColor,
-    communityAcronym: r.communityAcronym,
-  }));
+  const aggs = await checkinAggregates(rows.map((r) => r.e.id));
+  return rows.map((r) => {
+    const retained = retainedCounts(r.e, aggs.get(r.e.id));
+    return {
+      ...r.e,
+      communityName: r.communityName,
+      communitySlug: r.communitySlug,
+      communityColor: r.communityColor,
+      communityAcronym: r.communityAcronym,
+      retained,
+      hours: trainingHours(retained.total, new Date(r.e.startsAt), r.e.endsAt ? new Date(r.e.endsAt) : null),
+    };
+  });
+}
+
+/** Présences QR agrégées par événement (jeunes = 15–24 + 25–35 ans ; femmes = « femme »). */
+export async function checkinAggregates(eventIds: string[]): Promise<Map<string, CheckinAgg>> {
+  const out = new Map<string, CheckinAgg>();
+  if (!eventIds.length) return out;
+  const rows = await db
+    .select({
+      eventId: eventCheckins.eventId,
+      total: sql<number>`count(*)::int`,
+      youth: sql<number>`count(*) filter (where ${eventCheckins.ageBand} in ('15_24','25_35'))::int`,
+      women: sql<number>`count(*) filter (where ${eventCheckins.gender} = 'femme')::int`,
+    })
+    .from(eventCheckins)
+    .where(inArray(eventCheckins.eventId, eventIds))
+    .groupBy(eventCheckins.eventId);
+  for (const r of rows) out.set(r.eventId, { total: r.total, youth: r.youth, women: r.women });
+  return out;
 }
 export type EventRow = Awaited<ReturnType<typeof listEvents>>[number];
 
@@ -102,7 +130,18 @@ export async function getEvent(id: string) {
     .innerJoin(communities, eq(events.communityId, communities.id))
     .where(eq(events.id, id))
     .limit(1);
-  return r ? { ...r.e, communityName: r.communityName, communityColor: r.communityColor, communitySlug: r.communitySlug } : null;
+  if (!r) return null;
+  const agg = (await checkinAggregates([r.e.id])).get(r.e.id);
+  const retained = retainedCounts(r.e, agg);
+  return {
+    ...r.e,
+    communityName: r.communityName,
+    communityColor: r.communityColor,
+    communitySlug: r.communitySlug,
+    checkins: agg ?? { total: 0, youth: 0, women: 0 },
+    retained,
+    hours: trainingHours(retained.total, new Date(r.e.startsAt), r.e.endsAt ? new Date(r.e.endsAt) : null),
+  };
 }
 
 /* ───────────── Indicateurs d'impact ───────────── */
@@ -119,11 +158,12 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
     limit: 5000,
   });
   const done = list.filter((e) => e.status === "realise");
-  const sum = (k: "participantsTotal" | "participantsYouth" | "participantsWomen") =>
-    done.reduce((a, e) => a + e[k], 0);
-  const participants = sum("participantsTotal");
-  const youth = sum("participantsYouth");
-  const women = sum("participantsWomen");
+  const sum = (k: "total" | "youth" | "women" | "measured") => done.reduce((a, e) => a + e.retained[k], 0);
+  const participants = sum("total");
+  const youth = sum("youth");
+  const women = sum("women");
+  const measured = sum("measured");
+  const hours = done.reduce((a, e) => a + e.hours, 0);
 
   // Série mensuelle
   const byMonth = new Map<string, { month: string; events: number; participants: number; youth: number; women: number }>();
@@ -139,9 +179,9 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
     const k = new Date(e.startsAt).toISOString().slice(0, 7);
     const m = byMonth.get(k) ?? { month: k, events: 0, participants: 0, youth: 0, women: 0 };
     m.events++;
-    m.participants += e.participantsTotal;
-    m.youth += e.participantsYouth;
-    m.women += e.participantsWomen;
+    m.participants += e.retained.total;
+    m.youth += e.retained.youth;
+    m.women += e.retained.women;
     byMonth.set(k, m);
   }
 
@@ -149,7 +189,7 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
   for (const e of done) {
     const t = byType.get(e.type) ?? { type: e.type, events: 0, participants: 0 };
     t.events++;
-    t.participants += e.participantsTotal;
+    t.participants += e.retained.total;
     byType.set(e.type, t);
   }
 
@@ -168,9 +208,9 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
       women: 0,
     };
     c.events++;
-    c.participants += e.participantsTotal;
-    c.youth += e.participantsYouth;
-    c.women += e.participantsWomen;
+    c.participants += e.retained.total;
+    c.youth += e.retained.youth;
+    c.women += e.retained.women;
     byCommunity.set(e.communityId, c);
   }
 
@@ -183,6 +223,9 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
     participants,
     youth,
     women,
+    measured,
+    measuredShare: participants ? Math.round((measured / participants) * 100) : 0,
+    hours,
     reportCoverage: done.length ? Math.round((withReport / done.length) * 100) : 0,
     missingReports: done.length - withReport,
     activeCommunities: new Set(done.map((e) => e.communityId)).size,
@@ -191,4 +234,11 @@ export async function getStats(opts: { communityId?: string; from?: Date; to?: D
     communities: [...byCommunity.values()].sort((a, b) => b.participants - a.participants),
     events: list,
   };
+}
+
+/** Statistiques de la période et de la période précédente de même durée. */
+export async function getStatsCompared(opts: { communityId?: string; from: Date; to: Date; publicOnly?: boolean }) {
+  const p = previousPeriod(opts.from, opts.to);
+  const [cur, prev] = await Promise.all([getStats(opts), getStats({ ...opts, from: p.from, to: p.to })]);
+  return { cur, prev };
 }

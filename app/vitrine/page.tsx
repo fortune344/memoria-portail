@@ -45,9 +45,9 @@ export default async function VitrinePage() {
         communityName: e.communityName,
         communitySlug: e.communitySlug,
         color: e.communityColor,
-        participants: upcoming ? 0 : e.participantsTotal ?? 0,
-        youth: upcoming ? 0 : e.participantsYouth ?? 0,
-        women: upcoming ? 0 : e.participantsWomen ?? 0,
+        participants: upcoming ? 0 : e.retained.total ?? 0,
+        youth: upcoming ? 0 : e.retained.youth ?? 0,
+        women: upcoming ? 0 : e.retained.women ?? 0,
         upcoming,
       };
     });

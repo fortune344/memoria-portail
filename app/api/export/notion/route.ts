@@ -33,9 +33,9 @@ export async function POST(req: Request) {
         community: e.communityName,
         type: EVENT_TYPES[e.type],
         status: EVENT_STATUS[e.status],
-        total: e.participantsTotal,
-        youth: e.participantsYouth,
-        women: e.participantsWomen,
+        total: e.retained.total,
+        youth: e.retained.youth,
+        women: e.retained.women,
       })),
     );
     await audit(u, "export.notion", { summary: `${n} événements synchronisés vers Notion` });

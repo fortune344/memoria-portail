@@ -67,7 +67,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
           <CardTitle>Fil de mémoire</CardTitle>
           <div className="px-5 pb-5">
             <MemoryStrip
-              events={stats.events.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.participantsTotal, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))}
+              events={stats.events.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.retained.total, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))}
               from={new Date(Date.parse(new Date(first).toISOString()) - 20 * 86400000).toISOString()}
               to={stripTo.toISOString()}
               legend={false}
@@ -145,7 +145,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
                   <span className="min-w-0 flex-1 truncate text-[14px]">{e.title}</span>
                   <span className="hidden text-[12px] text-ink-3 sm:inline">{EVENT_TYPES[e.type]}</span>
                   {e.status === "realise" ? (
-                    <span className="tnum w-10 text-right text-[13px] font-semibold">{e.participantsTotal}</span>
+                    <span className="tnum w-10 text-right text-[13px] font-semibold">{e.retained.total}</span>
                   ) : (
                     <Badge tone={e.status === "annule" ? "crit" : "info"}>{EVENT_STATUS[e.status]}</Badge>
                   )}

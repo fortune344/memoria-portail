@@ -37,7 +37,7 @@ export default async function PublicCommunity({ params }: { params: Promise<{ sl
       {first && (
         <div className="card mt-3 p-5">
           <MemoryStrip legend={false} nowISO={now.toISOString()} from={new Date(new Date(first).getTime() - 20 * 86400000).toISOString()} to={new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 3, 1)).toISOString()}
-            events={stats.events.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.participantsTotal, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))} />
+            events={stats.events.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.retained.total, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))} />
         </div>
       )}
       <h2 className="mt-10 text-[22px] font-bold tracking-tight">Historique</h2>
@@ -46,7 +46,7 @@ export default async function PublicCommunity({ params }: { params: Promise<{ sl
           <li key={e.id} className="flex items-center gap-3 px-4 py-3">
             <span className="w-28 shrink-0 text-[13px] text-ink-2">{fmtDate(e.startsAt)}</span>
             <span className="min-w-0 flex-1"><span className="block truncate text-[15px]">{e.title}</span><span className="text-[12px] text-ink-3">{EVENT_TYPES[e.type]}</span></span>
-            {e.status === "realise" ? <span className="tnum text-[14px] font-semibold">{e.participantsTotal}</span> : <Badge tone={e.status === "annule" ? "crit" : "info"}>{EVENT_STATUS[e.status]}</Badge>}
+            {e.status === "realise" ? <span className="tnum text-[14px] font-semibold">{e.retained.total}</span> : <Badge tone={e.status === "annule" ? "crit" : "info"}>{EVENT_STATUS[e.status]}</Badge>}
           </li>
         ))}
       </ul>

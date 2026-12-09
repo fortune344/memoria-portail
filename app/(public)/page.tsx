@@ -47,7 +47,7 @@ export default async function Home() {
               nowISO={now.toISOString()}
               from={stripFrom.toISOString()}
               to={stripTo.toISOString()}
-              events={strip.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.participantsTotal, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))}
+              events={strip.map((e) => ({ id: e.id, title: e.title, startsAt: new Date(e.startsAt).toISOString(), participants: e.retained.total, status: e.status, communityId: e.communityId, communityName: e.communityName, color: e.communityColor }))}
             />
             <p className="mt-4 text-[12px] text-white/45">Chaque fil est un événement ; sa hauteur, le nombre de participants. Survolez, ou cliquez sur une communauté pour l&apos;isoler.</p>
           </div>

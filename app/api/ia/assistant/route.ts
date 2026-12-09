@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     `# Événements (${evts.length})`,
     ...evts.map(
       (e) =>
-        `- [${new Date(e.startsAt).toISOString().slice(0, 10)}] ${e.title} | ${e.communityName} | ${EVENT_TYPES[e.type]} | ${EVENT_STATUS[e.status]} | ${e.venue} | participants ${e.participantsTotal}, jeunes ${e.participantsYouth}, femmes ${e.participantsWomen}${e.report ? ` | CR : ${e.report.replace(/\s+/g, " ").slice(0, 220)}` : " | pas de compte rendu"}`,
+        `- [${new Date(e.startsAt).toISOString().slice(0, 10)}] ${e.title} | ${e.communityName} | ${EVENT_TYPES[e.type]} | ${EVENT_STATUS[e.status]} | ${e.venue} | participants ${e.retained.total}, jeunes ${e.retained.youth}, femmes ${e.retained.women}${e.report ? ` | CR : ${e.report.replace(/\s+/g, " ").slice(0, 220)}` : " | pas de compte rendu"}`,
     ),
     ...(isAdmin
       ? [
@@ -80,6 +80,6 @@ function fallbackAnswer(q: string, evts: Awaited<ReturnType<typeof listEvents>>)
     .slice(0, 8);
   if (!hits.length) return "L'assistant IA n'est pas configuré sur ce déploiement, et la recherche simple n'a rien trouvé. Essayez avec d'autres mots-clés.";
   return `L'assistant IA n'est pas configuré : voici les événements qui correspondent à votre recherche.\n\n${hits
-    .map(({ e }) => `- **${e.title}** — ${e.communityName}, ${fmtDate(e.startsAt)} (${e.participantsTotal} participants)`)
+    .map(({ e }) => `- **${e.title}** — ${e.communityName}, ${fmtDate(e.startsAt)} (${e.retained.total} participants)`)
     .join("\n")}`;
 }

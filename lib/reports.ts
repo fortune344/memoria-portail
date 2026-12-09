@@ -30,7 +30,7 @@ export function factsMarkdown(stats: Stats, label: string, scopeName: string) {
   const top = stats.events.filter((e) => e.status === "realise").sort((a, b) => b.participantsTotal - a.participantsTotal).slice(0, 5);
   if (top.length) {
     L.push("## Événements les plus suivis");
-    for (const e of top) L.push(`- ${e.title} — ${e.communityName}, ${fmtDate(e.startsAt)} : ${e.participantsTotal} participants`);
+    for (const e of top) L.push(`- ${e.title} — ${e.communityName}, ${fmtDate(e.startsAt)} : ${e.retained.total} participants`);
   }
   return L.join("\n");
 }
@@ -40,6 +40,6 @@ export function reportsExcerpts(stats: Stats, max = 40) {
   return stats.events
     .filter((e) => e.status === "realise" && e.report)
     .slice(-max)
-    .map((e) => `### ${e.title} (${e.communityName}, ${fmtDate(e.startsAt)}, ${e.participantsTotal} participants)\n${(e.report ?? "").slice(0, 600)}`)
+    .map((e) => `### ${e.title} (${e.communityName}, ${fmtDate(e.startsAt)}, ${e.retained.total} participants)\n${(e.report ?? "").slice(0, 600)}`)
     .join("\n\n");
 }

@@ -30,7 +30,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     const k = new Date(e.startsAt).toISOString().slice(0, 7);
     groups.set(k, [...(groups.get(k) ?? []), e]);
   }
-  const total = list.filter((e) => e.status === "realise").reduce((a, e) => a + e.participantsTotal, 0);
+  const total = list.filter((e) => e.status === "realise").reduce((a, e) => a + e.retained.total, 0);
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
 
   return (
@@ -97,7 +97,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                       </div>
                       {e.status === "realise" ? (
                         <div className="text-right">
-                          <p className="tnum text-[15px] font-semibold">{e.participantsTotal}</p>
+                          <p className="tnum text-[15px] font-semibold">{e.retained.total}</p>
                           <p className="text-[11px] text-ink-3">participants</p>
                         </div>
                       ) : (

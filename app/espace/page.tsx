@@ -132,7 +132,7 @@ export default async function Dashboard() {
               id: e.id,
               title: e.title,
               startsAt: new Date(e.startsAt).toISOString(),
-              participants: e.participantsTotal,
+              participants: e.retained.total,
               status: e.status,
               communityId: e.communityId,
               communityName: e.communityName,

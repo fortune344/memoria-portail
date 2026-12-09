@@ -45,9 +45,9 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 
       {e.status === "realise" && (
         <div className="grid grid-cols-3 gap-3">
-          <StatTile label="Participants" value={String(e.participantsTotal)} />
-          <StatTile label="Jeunes 15–35" value={`${pct(e.participantsYouth, e.participantsTotal)} %`} hint={`${e.participantsYouth} jeunes`} />
-          <StatTile label="Femmes" value={`${pct(e.participantsWomen, e.participantsTotal)} %`} hint={`${e.participantsWomen} participantes`} />
+          <StatTile label="Participants" value={String(e.retained.total)} />
+          <StatTile label="Jeunes 15–35" value={`${pct(e.retained.youth, e.retained.total)} %`} hint={`${e.retained.youth} jeunes`} />
+          <StatTile label="Femmes" value={`${pct(e.retained.women, e.retained.total)} %`} hint={`${e.retained.women} participantes`} />
         </div>
       )}
 
