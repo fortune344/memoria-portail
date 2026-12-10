@@ -1,24 +1,53 @@
 "use server";
+import { and, count, eq, gte } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
-import { ensureDb } from "@/lib/db";
+import { db, ensureDb } from "@/lib/db";
+import { auditLog, user } from "@/db/schema";
 import { audit, getCurrentUser } from "@/lib/authz";
+import { LOGIN_REASONS, safeNext } from "@/lib/redirects";
+import { DEMO_PROTECTED, isProtectedDemoAccount } from "@/lib/demo";
 
 export type LoginState = { error?: string; email?: string };
+
+/**
+ * Limite des essais : la limite de Better Auth ne vaut que pour ses routes HTTP, et la connexion passe
+ * par auth.api, qui y échappe. On compte donc les échecs inscrits au journal pour cet e-mail.
+ */
+const MAX_FAILURES = 5;
+const FAILURE_WINDOW_MS = 10 * 60_000;
+
+async function tooManyFailures(email: string): Promise<boolean> {
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.action, "auth.failed"),
+        eq(auditLog.entityId, email),
+        gte(auditLog.at, new Date(Date.now() - FAILURE_WINDOW_MS)),
+      ),
+    );
+  return n >= MAX_FAILURES;
+}
 
 export async function login(_: LoginState, form: FormData): Promise<LoginState> {
   await ensureDb();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
+  const next = safeNext(String(form.get("suite") ?? ""));
   if (!email || !password) return { error: "Renseignez votre e-mail et votre mot de passe.", email };
+  if (await tooManyFailures(email)) {
+    return { error: "Trop de tentatives échouées sur ce compte. Réessayez dans quelques minutes.", email };
+  }
   try {
     const res = await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
     const u = res.user as unknown as { id: string; email: string; role?: string; active?: boolean };
     if (u.active === false) {
       await auth.api.signOut({ headers: await headers() });
-      return { error: "Ce compte est désactivé. Contactez l'Institut.", email };
+      return { error: LOGIN_REASONS.desactive, email };
     }
     await audit({ id: u.id, email: u.email, role: u.role === "admin" ? "admin" : "responsable" }, "auth.login", {
       entityType: "user",
@@ -27,30 +56,29 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
     });
   } catch (e) {
     if (e instanceof APIError) {
-      await audit(null, "auth.failed", { entityType: "user", summary: `Échec de connexion pour ${email}` });
-      return {
-        error: e.status === "TOO_MANY_REQUESTS" ? "Trop de tentatives. Réessayez dans une minute." : "E-mail ou mot de passe incorrect.",
-        email,
-      };
+      // L'e-mail (en minuscules) sert d'identifiant : le journal repère ainsi les rafales d'échecs sur un même compte.
+      await audit(null, "auth.failed", { entityType: "user", entityId: email, summary: `Échec de connexion pour ${email}` });
+      return { error: "E-mail ou mot de passe incorrect. La tentative est inscrite au journal.", email };
     }
     throw e;
   }
-  redirect("/espace");
+  redirect(next);
 }
 
 export async function logout() {
   const u = await getCurrentUser();
   if (u) await audit(u, "auth.logout", { entityType: "user", entityId: u.id, summary: "Déconnexion" });
   await auth.api.signOut({ headers: await headers() });
-  redirect("/connexion");
+  redirect("/connexion?raison=deconnecte");
 }
 
 export type PasswordState = { error?: string; ok?: string };
 
-/** Changement de mot de passe en libre-service (indispensable après un mot de passe temporaire). */
+/** Changement de mot de passe en libre-service (obligatoire après un mot de passe provisoire). */
 export async function changePassword(_: PasswordState, form: FormData): Promise<PasswordState> {
   const u = await getCurrentUser();
   if (!u) redirect("/connexion");
+  if (isProtectedDemoAccount(u.email)) return { error: DEMO_PROTECTED };
   const currentPassword = String(form.get("current") ?? "");
   const newPassword = String(form.get("next") ?? "");
   const confirm = String(form.get("confirm") ?? "");
@@ -69,7 +97,9 @@ export async function changePassword(_: PasswordState, form: FormData): Promise<
     }
     throw e;
   }
+  await ensureDb();
+  await db.update(user).set({ mustChangePassword: false, updatedAt: new Date() }).where(eq(user.id, u.id));
   await audit(u, "auth.password_changed", { entityType: "user", entityId: u.id, summary: "Mot de passe modifié ; autres sessions fermées" });
-  // la session est renouvelée : on recharge la page pour afficher la confirmation
-  redirect("/espace/compte?modifie=1");
+  // Première connexion : l'espace s'ouvre. Sinon : confirmation sur « Mon compte ».
+  redirect(u.mustChangePassword ? "/espace?bienvenue=1" : "/espace/compte?modifie=1");
 }

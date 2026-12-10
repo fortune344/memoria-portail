@@ -37,6 +37,17 @@ export const fmtTime = (d: Date) =>
 export const fmtMonth = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: TZ }).format(d);
 
+/** « aujourd'hui, 22:06 », « hier, 09:12 », « 6 déc. », « 3 nov. 2025 » (jours de Lomé). */
+export function fmtRelativeDay(d: Date, now = new Date()): string {
+  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(x); // AAAA-MM-JJ
+  const today = day(now);
+  const yesterday = day(new Date(now.getTime() - 86400000));
+  if (day(d) === today) return `aujourd'hui, ${fmtTime(d)}`;
+  if (day(d) === yesterday) return `hier, ${fmtTime(d)}`;
+  const sameYear = day(d).slice(0, 4) === today.slice(0, 4);
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: TZ }).format(d);
+}
+
 export const fmtNum = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
 
 export const fmtFcfa = (n: number | null | undefined) =>

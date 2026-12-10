@@ -2,7 +2,7 @@
  * Données de démonstration — ENTIÈREMENT FICTIVES.
  * Communautés, personnes, conventions et chiffres sont inventés pour la démo du hackathon.
  */
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import * as s from "@/db/schema";
 import type { DB } from "@/lib/db";
@@ -641,4 +641,17 @@ export async function seedDemo(db: DB) {
       summary: "Échec de connexion",
     },
   ]);
+}
+
+/**
+ * Remise à zéro de la démonstration : toutes les tables (comptes, sessions, registre, journal, réglages)
+ * sont vidées, puis la démonstration est rechargée à l'identique.
+ * ⚠ Destructif : appelée seulement par la tâche nocturne (démo active) et par scripts/reset.ts.
+ */
+export async function resetDemo(db: DB): Promise<void> {
+  await db.execute(
+    sql`TRUNCATE TABLE "event_checkins", "events", "referents", "convention_files", "conventions", "communities",
+        "audit_log", "settings", "session", "account", "verification", "user" RESTART IDENTITY CASCADE`,
+  );
+  await seedDemo(db);
 }

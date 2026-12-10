@@ -11,6 +11,23 @@ export const dynamic = "force-dynamic";
 
 export default async function EspaceLayout({ children }: { children: React.ReactNode }) {
   const u = await requireUser();
+  // Mot de passe provisoire : requireUser n'ouvre que « Mon compte » ; pas de navigation tant qu'il n'est pas changé.
+  if (u.mustChangePassword) {
+    return (
+      <div className="min-h-dvh">
+        <DemoBanner />
+        <header className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-8">
+          <Logo />
+          <form action={logout}>
+            <button className="inline-flex min-h-[40px] items-center gap-1.5 text-[13.5px] text-ink-2 hover:text-ink">
+              <Icon name="out" className="h-4 w-4" /> Se déconnecter
+            </button>
+          </form>
+        </header>
+        <main className="mx-auto max-w-xl px-4 pt-8 pb-16 sm:px-6">{children}</main>
+      </div>
+    );
+  }
   const isAdmin = u.role === "admin";
   const community = u.communityId ? await getCommunity(u.communityId) : null;
   const todoCount = (await todosForRequest(u)).length;

@@ -88,7 +88,9 @@ export function Empty({ title, children, action }: { title: string; children?: R
   );
 }
 
+/** Bandeau des données fictives : seulement quand la démonstration est active (pas sur une vraie instance). */
 export function DemoBanner() {
+  if (process.env.SEED_DEMO === "false") return null;
   return (
     <p className="border-b border-[#f1d48a] bg-warn-soft px-4 py-1.5 text-center text-[12px] text-warn">
       Démonstration : toutes les communautés, personnes et conventions affichées sont fictives.

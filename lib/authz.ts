@@ -3,7 +3,9 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
+import { getSessionCookie } from "better-auth/cookies";
 import { auth } from "@/lib/auth";
+import { safeNext } from "@/lib/redirects";
 import { db, ensureDb } from "@/lib/db";
 import { user as userTable, auditLog, events } from "@/db/schema";
 
@@ -15,6 +17,8 @@ export type CurrentUser = {
   email: string;
   role: Role;
   communityId: string | null;
+  /** Mot de passe provisoire (compte créé ou réinitialisé par l'Institut) : à changer avant tout. */
+  mustChangePassword: boolean;
 };
 
 /** Utilisateur connecté (relu en base à chaque requête : un compte désactivé perd l'accès immédiatement). */
@@ -30,13 +34,28 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: u.email,
     role: u.role === "admin" ? "admin" : "responsable",
     communityId: u.communityId,
+    mustChangePassword: u.mustChangePassword,
   };
 });
 
+/**
+ * Sans utilisateur valide : retour à la connexion, avec la page demandée (en-tête x-memoria-path posé par proxy.ts).
+ * Un cookie de session présent mais refusé (expiré, révoqué, compte désactivé) donne « Votre session a expiré ».
+ */
 export async function requireUser(): Promise<CurrentUser> {
   const u = await getCurrentUser();
-  if (!u) redirect("/connexion");
-  return u;
+  const h = await headers();
+  if (u) {
+    // Mot de passe provisoire : seule la page « Mon compte » est ouverte (vaut aussi pour la navigation côté client).
+    if (u.mustChangePassword && !/^\/espace\/compte(?:[?#]|$)/.test(h.get("x-memoria-path") ?? "")) redirect("/espace/compte?premiere=1");
+    return u;
+  }
+  const suite = safeNext(h.get("x-memoria-path"));
+  const qs = new URLSearchParams();
+  if (getSessionCookie(h)) qs.set("raison", "expiree");
+  if (suite !== "/espace") qs.set("suite", suite);
+  const s = qs.toString();
+  redirect(`/connexion${s ? `?${s}` : ""}`);
 }
 
 /**

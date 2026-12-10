@@ -24,8 +24,9 @@ const MARK: Record<TodoItem["kind"], { cls: string; sym: string; label: string }
 
 const WORDS = ["Aucune chose", "Une chose", "Deux choses", "Trois choses", "Quatre choses", "Cinq choses", "Six choses", "Sept choses"];
 
-export default async function Today() {
+export default async function Today({ searchParams }: { searchParams: Promise<{ bienvenue?: string }> }) {
   const u = await requireUser();
+  const { bienvenue } = await searchParams;
   const isAdmin = u.role === "admin";
   const communityId = isAdmin ? undefined : (u.communityId ?? "∅");
   const community = !isAdmin && u.communityId ? await getCommunity(u.communityId) : null;
@@ -55,6 +56,11 @@ export default async function Today() {
 
   return (
     <div className="rise space-y-6">
+      {bienvenue && (
+        <p role="status" className="rounded-lg border border-good/30 bg-good/10 p-3 text-[14px] text-good-ink">
+          Mot de passe enregistré. Bienvenue dans Mémoria : il servira à vos prochaines connexions.
+        </p>
+      )}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="kicker">

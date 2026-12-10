@@ -1,13 +1,14 @@
 "use server";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne, count } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "@/lib/db";
 import { user, account, session } from "@/db/schema";
 import { requireAdmin, audit } from "@/lib/authz";
+import { DEMO_PROTECTED, isProtectedDemoAccount } from "@/lib/demo";
 
-export type UserFormState = { error?: string; created?: { email: string; password: string } };
+export type UserFormState = { error?: string; ok?: string; created?: { email: string; password: string; name?: string } };
 
 /** Mot de passe provisoire lisible (sans caractères ambigus). */
 function tempPassword() {
@@ -24,6 +25,7 @@ const Schema = z.object({
   communityId: z.string().optional(),
 });
 
+/** Création par l'Institut : mot de passe provisoire, à changer à la première connexion. */
 export async function createUser(_: UserFormState, form: FormData): Promise<UserFormState> {
   const admin = await requireAdmin();
   const parsed = Schema.safeParse(Object.fromEntries(form.entries()));
@@ -34,33 +36,64 @@ export async function createUser(_: UserFormState, form: FormData): Promise<User
   if (exists) return { error: "Un compte existe déjà avec cet e-mail." };
   const id = crypto.randomUUID();
   const password = tempPassword();
-  await db.insert(user).values({ id, name: d.name, email: d.email, emailVerified: true, role: d.role, communityId: d.role === "responsable" ? d.communityId! : null });
+  await db.insert(user).values({
+    id,
+    name: d.name,
+    email: d.email,
+    emailVerified: true,
+    role: d.role,
+    communityId: d.role === "responsable" ? d.communityId! : null,
+    mustChangePassword: true,
+  });
   await db.insert(account).values({ id: crypto.randomUUID(), accountId: id, providerId: "credential", userId: id, password: await hashPassword(password) });
   await audit(admin, "user.create", { entityType: "user", entityId: id, summary: `Création du compte ${d.email} (${d.role})` });
   revalidatePath("/espace/comptes");
-  return { created: { email: d.email, password } };
+  return { created: { email: d.email, password, name: d.name } };
 }
 
-export async function toggleUser(form: FormData) {
+/** Désactiver (déconnexion immédiate) ou réactiver un compte. */
+export async function toggleUser(_: UserFormState, form: FormData): Promise<UserFormState> {
   const admin = await requireAdmin();
   const id = String(form.get("id"));
-  if (id === admin.id) return;
   const [u] = await db.select().from(user).where(eq(user.id, id)).limit(1);
-  if (!u) return;
+  if (!u) return { error: "Compte introuvable." };
+  if (isProtectedDemoAccount(u.email)) return { error: DEMO_PROTECTED };
+  if (u.active) {
+    if (id === admin.id) return { error: "Vous ne pouvez pas désactiver votre propre compte." };
+    if (u.role === "admin") {
+      const [others] = await db
+        .select({ n: count() })
+        .from(user)
+        .where(and(eq(user.role, "admin"), eq(user.active, true), ne(user.id, id)));
+      if (others.n === 0) return { error: "Impossible de désactiver le dernier admin actif." };
+    }
+  }
   await db.update(user).set({ active: !u.active, updatedAt: new Date() }).where(eq(user.id, id));
   if (u.active) await db.delete(session).where(eq(session.userId, id)); // déconnexion immédiate
-  await audit(admin, u.active ? "user.disable" : "user.enable", { entityType: "user", entityId: id, summary: `${u.active ? "Désactivation" : "Réactivation"} du compte ${u.email}` });
+  await audit(admin, u.active ? "user.disable" : "user.enable", {
+    entityType: "user",
+    entityId: id,
+    summary: `${u.active ? "Désactivation" : "Réactivation"} du compte ${u.email}`,
+  });
   revalidatePath("/espace/comptes");
+  return { ok: u.active ? "Compte désactivé." : "Compte réactivé." };
 }
 
+/** Nouveau mot de passe provisoire : les sessions sont fermées, et il faudra le changer à la connexion. */
 export async function resetPassword(_: UserFormState, form: FormData): Promise<UserFormState> {
   const admin = await requireAdmin();
   const id = String(form.get("id"));
   const [u] = await db.select().from(user).where(eq(user.id, id)).limit(1);
-  if (!u) return { error: "Compte introuvable" };
+  if (!u) return { error: "Compte introuvable." };
+  if (isProtectedDemoAccount(u.email)) return { error: DEMO_PROTECTED };
   const password = tempPassword();
-  await db.update(account).set({ password: await hashPassword(password), updatedAt: new Date() }).where(and(eq(account.userId, id), eq(account.providerId, "credential")));
+  await db
+    .update(account)
+    .set({ password: await hashPassword(password), updatedAt: new Date() })
+    .where(and(eq(account.userId, id), eq(account.providerId, "credential")));
+  await db.update(user).set({ mustChangePassword: true, updatedAt: new Date() }).where(eq(user.id, id));
   await db.delete(session).where(eq(session.userId, id));
   await audit(admin, "user.reset_password", { entityType: "user", entityId: id, summary: `Réinitialisation du mot de passe de ${u.email}` });
-  return { created: { email: u.email, password } };
+  revalidatePath("/espace/comptes");
+  return { created: { email: u.email, password, name: u.name } };
 }
