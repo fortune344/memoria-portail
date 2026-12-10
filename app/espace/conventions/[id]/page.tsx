@@ -4,8 +4,9 @@ import { getConvention, STATE_LABEL } from "@/lib/conventions";
 import { deleteConvention } from "@/lib/actions/conventions";
 import { audit, requireAdmin } from "@/lib/authz";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { CommitmentMeter } from "@/components/CommitmentMeter";
 import { Card, CardTitle, Badge, BackLink } from "@/components/ui";
-import { fmtDate, fmtFcfa, fmtDateTime, RENEWAL } from "@/lib/format";
+import { fmtDate, fmtFcfa, fmtDateTime, RENEWAL, todayISO } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
 
 const tone = (s: string) => (s === "active" ? "good" : s === "a_renouveler" ? "warn" : s === "expiree" ? "crit" : "neutral") as "good" | "warn" | "crit" | "neutral";
@@ -36,13 +37,18 @@ export default async function ConventionPage({ params }: { params: Promise<{ id:
               <Badge>{c.reference}</Badge>
               {c.aiExtracted && <Badge tone="info">✦ saisie assistée par IA</Badge>}
             </div>
-            <h1 className="text-[24px] font-bold leading-tight tracking-tight">{c.title}</h1>
+            <h1 className="serif text-[28px] leading-tight">{c.title}</h1>
             <p className="mt-1 text-[15px] text-ink-2">
               avec <Link href={`/espace/communautes/${c.communityId}`} className="font-medium text-ink hover:underline">{c.communityName}</Link>
             </p>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <Link href={`/espace/conventions/${c.id}/modifier`} className="btn-primary btn-sm">Modifier</Link>
+            {c.state !== "resiliee" && c.state !== "expiree" && (
+              <a href={`/api/conventions/${c.id}/agenda`} className="btn-ghost btn-sm" title="Date limite de préavis et échéance, en fichier .ics">
+                Ajouter à mon agenda
+              </a>
+            )}
             <form action={deleteConvention}>
               <input type="hidden" name="id" value={c.id} />
               <ConfirmButton message={`Supprimer définitivement la convention ${c.reference} ?`} className="btn-danger btn-sm">Supprimer</ConfirmButton>
@@ -61,6 +67,23 @@ export default async function ConventionPage({ params }: { params: Promise<{ id:
           </p>
         </div>
       </header>
+
+      {c.commitment && (
+        <Card>
+          <CardTitle aside={`du ${fmtDate(c.commitment.periodStart)} au ${fmtDate(c.commitment.periodEnd)}`}>Engagement de la communauté</CardTitle>
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-md flex-1">
+              <CommitmentMeter c={c.commitment} today={todayISO()} />
+            </div>
+            <Link
+              href={`/espace/evenements?communaute=${c.communityId}&du=${c.commitment.periodStart}&au=${c.commitment.periodEnd}&statut=realise`}
+              className="text-[13px] text-ink-2 underline underline-offset-2 hover:text-ink"
+            >
+              Voir les événements comptés
+            </Link>
+          </div>
+        </Card>
+      )}
 
       <Card>
         <dl className="px-5 py-2">

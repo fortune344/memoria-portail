@@ -7,7 +7,7 @@ type Values = Record<string, string>;
 
 const FIELDS = [
   "reference", "communityId", "title", "object", "signedOn", "startsOn", "endsOn", "renewal", "noticeDays",
-  "amountFcfa", "obligationsIft", "obligationsCommunity", "signatoryIft", "signatoryCommunity", "terminatedOn", "notes",
+  "amountFcfa", "obligationsIft", "obligationsCommunity", "commitmentEventsPerYear", "signatoryIft", "signatoryCommunity", "terminatedOn", "notes",
 ] as const;
 
 type Extraction = {
@@ -23,6 +23,7 @@ type Extraction = {
   amountFcfa: number | null;
   obligationsIft: string;
   obligationsCommunity: string;
+  commitmentEventsPerYear?: number | null;
   signatoryIft: string | null;
   signatoryCommunity: string | null;
   confidence: string;
@@ -80,6 +81,7 @@ export function ConventionForm({
         amountFcfa: d.amountFcfa != null ? String(d.amountFcfa) : "",
         obligationsIft: d.obligationsIft,
         obligationsCommunity: d.obligationsCommunity,
+        commitmentEventsPerYear: d.commitmentEventsPerYear != null ? String(d.commitmentEventsPerYear) : "",
         signatoryIft: d.signatoryIft ?? "",
         signatoryCommunity: d.signatoryCommunity ?? "",
         ...(j.communityId ? { communityId: j.communityId } : {}),
@@ -201,6 +203,24 @@ export function ConventionForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label" htmlFor="obligationsIft">De l&apos;Institut</label><textarea id="obligationsIft" name="obligationsIft" rows={4} value={values.obligationsIft ?? ""} onChange={set("obligationsIft")} className={cls("obligationsIft")} /></div>
           <div><label className="label" htmlFor="obligationsCommunity">De la communauté</label><textarea id="obligationsCommunity" name="obligationsCommunity" rows={4} value={values.obligationsCommunity ?? ""} onChange={set("obligationsCommunity")} className={cls("obligationsCommunity")} /></div>
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="commitmentEventsPerYear">Engagement : nombre d&apos;événements par an</label>
+            <input
+              id="commitmentEventsPerYear"
+              name="commitmentEventsPerYear"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              max="366"
+              value={values.commitmentEventsPerYear ?? ""}
+              onChange={set("commitmentEventsPerYear")}
+              aria-describedby="commitment-aide"
+              className={`${cls("commitmentEventsPerYear")} sm:max-w-[200px]`}
+            />
+            <p id="commitment-aide" className="mt-1 text-[12px] text-ink-3">
+              Laissez vide s&apos;il n&apos;y en a pas. Mémoria compte les événements réalisés par la communauté, d&apos;une date anniversaire de la prise d&apos;effet à la suivante.
+            </p>
+          </div>
           <div><label className="label" htmlFor="signatoryIft">Signataire IFT (fonction)</label><input id="signatoryIft" name="signatoryIft" value={values.signatoryIft ?? ""} onChange={set("signatoryIft")} className={cls("signatoryIft")} /></div>
           <div><label className="label" htmlFor="signatoryCommunity">Signataire communauté (fonction)</label><input id="signatoryCommunity" name="signatoryCommunity" value={values.signatoryCommunity ?? ""} onChange={set("signatoryCommunity")} className={cls("signatoryCommunity")} /></div>
           <div><label className="label" htmlFor="amountFcfa">Montant / valorisation (FCFA)</label><input id="amountFcfa" name="amountFcfa" type="number" min="0" value={values.amountFcfa ?? ""} onChange={set("amountFcfa")} className={cls("amountFcfa")} /></div>

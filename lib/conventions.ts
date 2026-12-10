@@ -1,9 +1,11 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db, ensureDb } from "@/lib/db";
-import { conventions, conventionFiles, communities } from "@/db/schema";
+import { conventions, conventionFiles, communities, events } from "@/db/schema";
 import { conventionState } from "@/lib/convention-state";
+import { commitmentProgress } from "@/lib/convention-extras";
 import { requireAdmin } from "@/lib/authz";
+import { todayISO } from "@/lib/format";
 
 /**
  * Registre des conventions — étanchéité totale.
@@ -13,6 +15,22 @@ import { requireAdmin } from "@/lib/authz";
 
 export { conventionState, STATE_LABEL, type ConventionState } from "@/lib/convention-state";
 
+/** Dates des événements réalisés, par communauté (pour suivre les engagements annuels). */
+async function doneDatesByCommunity(communityIds: string[]) {
+  const map = new Map<string, string[]>();
+  if (communityIds.length === 0) return map;
+  const rows = await db
+    .select({ communityId: events.communityId, startsAt: events.startsAt })
+    .from(events)
+    .where(and(eq(events.status, "realise"), inArray(events.communityId, [...new Set(communityIds)])));
+  for (const r of rows) {
+    const list = map.get(r.communityId) ?? [];
+    list.push(r.startsAt.toISOString());
+    map.set(r.communityId, list);
+  }
+  return map;
+}
+
 export async function listConventions() {
   await requireAdmin();
   await ensureDb();
@@ -21,7 +39,15 @@ export async function listConventions() {
     .from(conventions)
     .innerJoin(communities, eq(conventions.communityId, communities.id))
     .orderBy(asc(conventions.endsOn));
-  return rows.map((r) => ({ ...r.c, communityName: r.communityName, communityColor: r.communityColor, ...conventionState(r.c) }));
+  const done = await doneDatesByCommunity(rows.map((r) => r.c.communityId));
+  const today = todayISO();
+  return rows.map((r) => ({
+    ...r.c,
+    communityName: r.communityName,
+    communityColor: r.communityColor,
+    ...conventionState(r.c, today),
+    commitment: commitmentProgress(r.c, done.get(r.c.communityId) ?? [], today),
+  }));
 }
 export type ConventionRow = Awaited<ReturnType<typeof listConventions>>[number];
 
@@ -39,7 +65,16 @@ export async function getConvention(id: string) {
     .select({ id: conventionFiles.id, fileName: conventionFiles.fileName, mimeType: conventionFiles.mimeType, size: conventionFiles.size, createdAt: conventionFiles.createdAt })
     .from(conventionFiles)
     .where(eq(conventionFiles.conventionId, id));
-  return { ...r.c, communityName: r.communityName, communityColor: r.communityColor, files, ...conventionState(r.c) };
+  const done = await doneDatesByCommunity([r.c.communityId]);
+  const today = todayISO();
+  return {
+    ...r.c,
+    communityName: r.communityName,
+    communityColor: r.communityColor,
+    files,
+    ...conventionState(r.c, today),
+    commitment: commitmentProgress(r.c, done.get(r.c.communityId) ?? [], today),
+  };
 }
 
 export async function getConventionFile(fileId: string) {

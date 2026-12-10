@@ -23,6 +23,13 @@ const Schema = z
     amountFcfa: z.coerce.number().int().min(0).optional().or(z.literal("").transform(() => undefined)),
     obligationsIft: z.string().trim().max(3000).default(""),
     obligationsCommunity: z.string().trim().max(3000).default(""),
+    commitmentEventsPerYear: z.coerce
+      .number("Engagement : un nombre d'événements par an")
+      .int("Engagement : un nombre entier d'événements")
+      .min(1, "Engagement : au moins 1 événement par an, ou laissez vide")
+      .max(366, "Engagement : 366 événements par an au plus")
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
     signatoryIft: z.string().trim().max(120).optional().default(""),
     signatoryCommunity: z.string().trim().max(120).optional().default(""),
     terminatedOn: iso.optional().or(z.literal("")),
@@ -63,6 +70,7 @@ function values(d: z.infer<typeof Schema>) {
     amountFcfa: d.amountFcfa ?? null,
     obligationsIft: d.obligationsIft,
     obligationsCommunity: d.obligationsCommunity,
+    commitmentEventsPerYear: d.commitmentEventsPerYear ?? null,
     signatoryIft: d.signatoryIft || null,
     signatoryCommunity: d.signatoryCommunity || null,
     terminatedOn: d.terminatedOn || null,

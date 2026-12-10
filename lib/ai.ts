@@ -109,6 +109,11 @@ export const ConventionExtraction = z.object({
   amountFcfa: z.number().int().nullable().describe("Montant ou valorisation en FCFA, si mentionné"),
   obligationsIft: z.string().describe("Engagements de l'Institut français, en liste à puces courte"),
   obligationsCommunity: z.string().describe("Engagements de la communauté, en liste à puces courte"),
+  commitmentEventsPerYear: z
+    .number()
+    .int()
+    .nullable()
+    .describe("Nombre d'événements que la communauté s'engage à organiser par an, s'il est écrit ; sinon null"),
   signatoryIft: z.string().nullable().describe("Signataire pour l'Institut (fonction)"),
   signatoryCommunity: z.string().nullable().describe("Signataire pour la communauté (fonction)"),
   confidence: z.enum(["haute", "moyenne", "faible"]).describe("Confiance globale dans la lecture du document"),

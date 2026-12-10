@@ -11,7 +11,7 @@ export default async function EditConvention({ params }: { params: Promise<{ id:
   if (!c) notFound();
   const comms = await listCommunities();
   const initial = Object.fromEntries(
-    ["reference", "communityId", "title", "object", "signedOn", "startsOn", "endsOn", "renewal", "noticeDays", "amountFcfa", "obligationsIft", "obligationsCommunity", "signatoryIft", "signatoryCommunity", "terminatedOn", "notes"].map((k) => [
+    ["reference", "communityId", "title", "object", "signedOn", "startsOn", "endsOn", "renewal", "noticeDays", "amountFcfa", "obligationsIft", "obligationsCommunity", "commitmentEventsPerYear", "signatoryIft", "signatoryCommunity", "terminatedOn", "notes"].map((k) => [
       k,
       (c as Record<string, unknown>)[k] == null ? "" : String((c as Record<string, unknown>)[k]),
     ]),
