@@ -3,11 +3,13 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import { db, ensureDb } from "@/lib/db";
 import { events } from "@/db/schema";
 import { requireCommunityAccess, audit } from "@/lib/authz";
 import type { FormState } from "@/lib/actions/communities";
 import { newCheckinToken } from "@/lib/checkin";
+import { isArchivable, syncEvent, trashEventPage } from "@/lib/notion";
 
 const TYPES = ["atelier", "meetup", "formation", "hackathon", "conference", "autre"] as const;
 
@@ -58,6 +60,15 @@ async function guardEvent(id: string) {
   if (!row) notFound();
   const u = await requireCommunityAccess(row.communityId);
   return { u, communityId: row.communityId };
+}
+
+/**
+ * Archive Notion après la réponse (l'utilisateur n'attend pas Notion) : un événement réalisé avec compte rendu,
+ * ou déjà archivé, est créé ou mis à jour ; un échec est noté sur la fiche (« À réessayer »).
+ */
+async function archiveLater(id: string) {
+  const [e] = await db.select({ status: events.status, report: events.report, notionPageId: events.notionPageId }).from(events).where(eq(events.id, id)).limit(1);
+  if (e && isArchivable(e)) after(() => syncEvent(id).catch(() => {}));
 }
 
 export async function createEvent(_: FormState, form: FormData): Promise<FormState> {
@@ -111,6 +122,7 @@ export async function updateEvent(id: string, _: FormState, form: FormData): Pro
     })
     .where(eq(events.id, id));
   await audit(u, "event.update", { entityType: "event", entityId: id, summary: `Mise à jour de « ${d.title} »` });
+  await archiveLater(id);
   revalidatePath(`/espace/evenements/${id}`);
   redirect(`/espace/evenements/${id}?onglet=avant`);
 }
@@ -131,6 +143,7 @@ export async function saveCounts(id: string, _: FormState, form: FormData): Prom
     entityId: id,
     summary: `Chiffres déclarés pour « ${e.title} » : ${parsed.data.participantsTotal} participants`,
   });
+  await archiveLater(id);
   revalidatePath(`/espace/evenements/${id}`);
   return { ok: "Chiffres enregistrés." };
 }
@@ -150,6 +163,7 @@ export async function saveReport(id: string, _: FormState, form: FormData): Prom
     .set({ report: report || null, reportByAi: byAi, updatedAt: new Date() })
     .where(eq(events.id, id));
   await audit(u, "event.report", { entityType: "event", entityId: id, summary: `Compte rendu ${report ? "enregistré" : "effacé"} pour « ${e.title} »${byAi ? " (IA, relu)" : ""}` });
+  await archiveLater(id);
   revalidatePath(`/espace/evenements/${id}`);
   if (report) redirect(`/espace/evenements/${id}?onglet=apres`);
   return { ok: "Compte rendu effacé." };
@@ -188,9 +202,15 @@ export async function regenerateCheckinToken(form: FormData) {
 export async function deleteEvent(form: FormData) {
   const id = String(form.get("id"));
   const { u } = await guardEvent(id);
-  const [existing] = await db.select({ title: events.title }).from(events).where(eq(events.id, id)).limit(1);
+  const [existing] = await db.select({ title: events.title, notionPageId: events.notionPageId }).from(events).where(eq(events.id, id)).limit(1);
+  // La page Notion part à la corbeille d'abord ; un échec n'empêche pas la suppression mais reste au journal.
+  const notionFailure = await trashEventPage(existing.notionPageId);
   await db.delete(events).where(eq(events.id, id));
-  await audit(u, "event.delete", { entityType: "event", entityId: id, summary: `Suppression de « ${existing.title} »` });
+  await audit(u, "event.delete", {
+    entityType: "event",
+    entityId: id,
+    summary: `Suppression de « ${existing.title} »${notionFailure ? ` (page Notion à retirer à la main : ${notionFailure})` : ""}`,
+  });
   revalidatePath("/espace/evenements");
   redirect("/espace/evenements");
 }

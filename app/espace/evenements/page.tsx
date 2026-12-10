@@ -4,6 +4,9 @@ import { listEventsPage, listCommunities } from "@/lib/data";
 import { filtersFromParams, groupByMonth, type EventListParams } from "@/lib/events-view";
 import { PageHeader, Badge, Empty } from "@/components/ui";
 import { ExportMenu } from "@/components/ExportMenu";
+import { NotionMenuItem } from "@/components/NotionActions";
+import { syncAllAction } from "@/lib/actions/notion";
+import { notionStatus } from "@/lib/notion";
 import { Pagination } from "@/components/Pagination";
 import { DateField } from "@/components/DateField";
 import { EVENT_TYPES, EVENT_STATUS, fmtNum, fmtTime } from "@/lib/format";
@@ -21,11 +24,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const scope = { communityId: filters.communityId };
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const [list, missing, toClose, comms] = await Promise.all([
+  const [list, missing, toClose, comms, notion] = await Promise.all([
     listEventsPage({ ...filters, page, perPage: PER_PAGE }),
     listEventsPage({ ...scope, missingReport: true, page: 1, perPage: 1 }),
     listEventsPage({ ...scope, toClose: true, now, page: 1, perPage: 1 }),
     isAdmin ? listCommunities() : Promise.resolve([]),
+    isAdmin ? notionStatus() : Promise.resolve(null),
   ]);
   const groups = groupByMonth(list.rows);
 
@@ -59,6 +63,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <ExportMenu
               csvHref={`/api/export/evenements?format=csv${exportQs ? `&${exportQs}` : ""}`}
               mdHref={`/api/export/evenements?format=md${exportQs ? `&${exportQs}` : ""}`}
+              extra={notion?.token && notion.prepared ? <NotionMenuItem action={syncAllAction} /> : undefined}
             />
             <Link href="/espace/evenements/nouveau" className="btn-primary btn-sm">+ Nouvel événement</Link>
           </>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/authz";
 import { getStatsCompared, listCommunities, getCommunity } from "@/lib/data";
-import { notionConfig } from "@/lib/notion";
+import { notionStatus } from "@/lib/notion";
 import { bilanContext } from "@/lib/bilan";
 import { delta } from "@/lib/impact";
 import { PageHeader, Card, CardTitle } from "@/components/ui";
@@ -36,10 +36,11 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
   if (from > to) [from, to] = [to, from];
   const communityId = isAdmin ? sp.communaute || undefined : (u.communityId ?? "∅");
 
-  const [{ cur, prev }, comms, community] = await Promise.all([
+  const [{ cur, prev }, comms, community, notion] = await Promise.all([
     getStatsCompared({ communityId, from: new Date(`${from}T00:00:00.000Z`), to: new Date(`${to}T23:59:59.999Z`) }),
     isAdmin ? listCommunities() : Promise.resolve([]),
     communityId && communityId !== "∅" ? getCommunity(communityId) : Promise.resolve(null),
+    isAdmin ? notionStatus() : Promise.resolve(null),
   ]);
   const scopeName = community?.name ?? "Communautés partenaires de l'IFT";
   const label = `du ${fmtDate(from)} au ${fmtDate(to)}`;
@@ -167,7 +168,7 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
           to={to}
           communityId={communityId === "∅" ? undefined : communityId}
           scopeName={scopeName}
-          notion={isAdmin && notionConfig().pages}
+          notion={Boolean(notion?.token && (notion.parent || notion.prepared))}
           baseMarkdown={ctx.markdown}
           known={ctx.known}
         />

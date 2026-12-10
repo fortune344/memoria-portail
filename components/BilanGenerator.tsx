@@ -38,6 +38,8 @@ export function BilanGenerator({
   const [source, setSource] = useState<Source>("base");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [notionUrl, setNotionUrl] = useState<string | null>(null);
 
   async function adapt() {
     setBusy(true);
@@ -76,14 +78,23 @@ export function BilanGenerator({
   }
 
   async function toNotion() {
+    setSending(true);
+    setNotionUrl(null);
     setMsg("Envoi vers Notion…");
-    const res = await fetch("/api/export/notion", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "bilan", title: `Bilan ${scopeName} — ${from} au ${to}`, markdown: text }),
-    });
-    const j = await res.json().catch(() => ({}));
-    setMsg(res.ok ? `✓ Page Notion créée${j.url ? ` : ${j.url}` : ""}` : (j.error ?? "Envoi impossible."));
+    try {
+      const res = await fetch("/api/export/notion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "bilan", title: `Bilan ${scopeName} — ${from} au ${to}`, markdown: text }),
+      });
+      const j = await res.json().catch(() => ({}));
+      setMsg(res.ok ? "✓ Page créée dans Notion" : (j.error ?? "Envoi impossible."));
+      if (res.ok && typeof j.url === "string" && j.url.startsWith("https://")) setNotionUrl(j.url);
+    } catch {
+      setMsg("Envoi impossible : vérifiez la connexion.");
+    } finally {
+      setSending(false);
+    }
   }
 
   const badge =
@@ -139,7 +150,16 @@ export function BilanGenerator({
             <button className="btn-ghost btn-sm" onClick={() => navigator.clipboard.writeText(text).then(() => setMsg("✓ Copié"))}>Copier</button>
             <button className="btn-ghost btn-sm" onClick={download}>Markdown</button>
             <button className="btn-ghost btn-sm" onClick={() => window.print()}>Imprimer / PDF</button>
-            {notion && <button className="btn-ghost btn-sm" onClick={toNotion}>Envoyer vers Notion</button>}
+            {notion && (
+              <button
+                className="btn-ghost btn-sm"
+                onClick={toNotion}
+                disabled={sending || rendered.bad > 0}
+                title={rendered.bad > 0 ? "Corrigez d'abord les chiffres en rouge" : undefined}
+              >
+                {sending ? "Envoi…" : "Envoyer vers Notion"}
+              </button>
+            )}
             {source !== "base" && (
               <button
                 className="btn-ghost btn-sm"
@@ -154,6 +174,12 @@ export function BilanGenerator({
             {msg && (
               <span role="status" className="text-[13px] text-ink-2">
                 {msg}
+                {notionUrl && (
+                  <>
+                    {" · "}
+                    <a href={notionUrl} target="_blank" rel="noopener noreferrer" className="underline">Ouvrir la page</a>
+                  </>
+                )}
               </span>
             )}
           </div>

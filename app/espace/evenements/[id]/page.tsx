@@ -6,6 +6,8 @@ import { events } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getEvent } from "@/lib/data";
 import { closeCheckin, deleteEvent, openCheckin, regenerateCheckinToken, saveCounts, saveReport } from "@/lib/actions/events";
+import { retryEventArchive } from "@/lib/actions/notion";
+import { notionStatus } from "@/lib/notion";
 import { parseTab } from "@/lib/events-view";
 import { eventCheckinState } from "@/lib/checkin";
 import { LiveCount } from "@/components/LiveCount";
@@ -35,8 +37,8 @@ export default async function EventPage({
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  await requireEventAccess(id); // avant toute lecture complète
-  const e = await getEvent(id);
+  const u = await requireEventAccess(id); // avant toute lecture complète
+  const [e, notion] = await Promise.all([getEvent(id), notionStatus()]);
   if (!e) notFound();
 
   const start = new Date(e.startsAt);
@@ -270,15 +272,45 @@ export default async function EventPage({
               </Card>
               <Card>
                 <CardTitle>Archivage Notion</CardTitle>
-                <p className="px-5 pb-5 text-[14px] text-ink-2">
-                  {e.notionError ? (
-                    <span className="text-crit">▲ À réessayer : {e.notionError}</span>
-                  ) : e.notionSyncedAt ? (
-                    <>● Archivé le {fmtDateTime(e.notionSyncedAt)}.</>
+                <div className="px-5 pb-5 text-[14px] text-ink-2">
+                  {!notion.token ? (
+                    <p>
+                      Notion non branché : la fiche reste archivée ici, et l&apos;export CSV ou Markdown fonctionne sans Notion.
+                      {u.role === "admin" && (
+                        <>
+                          {" "}
+                          <Link href="/espace/notion" className="underline">Brancher Notion</Link>
+                        </>
+                      )}
+                    </p>
+                  ) : e.notionError ? (
+                    <>
+                      <p className="text-crit">▲ À réessayer : {e.notionError}</p>
+                      <form action={retryEventArchive} className="mt-3">
+                        <input type="hidden" name="id" value={e.id} />
+                        <button className="btn-ghost btn-sm">Réessayer l&apos;archivage</button>
+                      </form>
+                    </>
+                  ) : e.status === "annule" ? (
+                    <p>{e.notionSyncedAt ? `Annulé : retiré de Notion le ${fmtDateTime(e.notionSyncedAt)}.` : "Annulé : pas d'archive dans Notion."}</p>
+                  ) : e.notionPageId && e.notionSyncedAt ? (
+                    <p>
+                      <span className="text-good">●</span> Archivé dans Notion le {fmtDateTime(e.notionSyncedAt)}.
+                    </p>
+                  ) : !notion.prepared ? (
+                    <p>
+                      Notion est branché mais pas encore préparé.
+                      {u.role === "admin" && (
+                        <>
+                          {" "}
+                          <Link href="/espace/notion" className="underline">Préparer l&apos;espace Notion</Link>
+                        </>
+                      )}
+                    </p>
                   ) : (
-                    "Pas encore archivé dans Notion."
+                    <p>Pas encore archivé : la fiche part dans Notion dès que l&apos;événement est réalisé et que son compte rendu est enregistré.</p>
                   )}
-                </p>
+                </div>
               </Card>
               <Card>
                 <CardTitle>Historique</CardTitle>

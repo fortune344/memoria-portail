@@ -3,10 +3,12 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { after } from "next/server";
 import { db, ensureDb } from "@/lib/db";
 import { communities, referents } from "@/db/schema";
 import { requireAdmin, requireCommunityAccess, audit } from "@/lib/authz";
 import { slugify } from "@/lib/format";
+import { syncCommunity } from "@/lib/notion";
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> };
 
@@ -84,6 +86,9 @@ export async function updateCommunity(id: string, _: FormState, form: FormData):
     })
     .where(eq(communities.id, id));
   await audit(u, "community.update", { entityType: "community", entityId: id, summary: `Mise à jour de la fiche « ${d.name} »` });
+  // Déjà dans Notion : sa page suit la fiche, après la réponse (les communautés nouvelles partent avec « Tout synchroniser »).
+  const [c] = await db.select({ notionPageId: communities.notionPageId }).from(communities).where(eq(communities.id, id)).limit(1);
+  if (c?.notionPageId) after(() => syncCommunity(id).catch(() => {}));
   revalidatePath(`/espace/communautes/${id}`);
   redirect(`/espace/communautes/${id}`);
 }

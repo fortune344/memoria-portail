@@ -25,6 +25,7 @@ export default async function EspaceLayout({ children }: { children: React.React
   const assistant: NavItem = { href: "/espace/assistant", label: "Assistant", icon: "spark" };
   const accounts: NavItem = { href: "/espace/comptes", label: "Comptes", icon: "key" };
   const journal: NavItem = { href: "/espace/journal", label: "Journal", icon: "log" };
+  const integrations: NavItem = { href: "/espace/notion", label: "Intégrations", icon: "plug" };
   const me: NavItem = { href: "/espace/compte", label: "Mon compte", icon: "user" };
 
   const groups: NavGroup[] = isAdmin
@@ -32,12 +33,12 @@ export default async function EspaceLayout({ children }: { children: React.React
         { items: [today] },
         { label: "Registre", items: [communities, events, conventions] },
         { label: "Pilotage", items: [impact, assistant] },
-        { label: "Administration", items: [accounts, journal] },
+        { label: "Administration", items: [accounts, journal, integrations] },
       ]
     : [{ items: [today] }, { label: "Registre", items: [communities, events] }, { label: "Pilotage", items: [impact, assistant] }];
 
   const mobile = isAdmin ? [today, events, communities, conventions] : [today, events, communities, impact];
-  const more = isAdmin ? [impact, assistant, accounts, journal, me] : [assistant, me];
+  const more = isAdmin ? [impact, assistant, accounts, journal, integrations, me] : [assistant, me];
   const roleLine = isAdmin ? "Admin Institut" : `Responsable · ${community?.acronym ?? community?.name ?? "—"}`;
 
   return (
