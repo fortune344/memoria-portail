@@ -1,0 +1,17 @@
+{
+  "title": { "contient": ["pixel"] },
+  "reference": null,
+  "communityName": { "contient": ["pixel", "jeu"] },
+  "object": { "contient": ["game jam"] },
+  "signedOn": "2025-09-12",
+  "startsOn": "2025-10-01",
+  "endsOn": "2026-09-30",
+  "renewal": "aucun",
+  "noticeDays": null,
+  "amountFcfa": null,
+  "obligationsIft": { "contient": ["salles"] },
+  "obligationsCommunity": { "contient": ["bilan"] },
+  "commitmentEventsPerYear": null,
+  "signatoryIft": { "contient": ["numerique"] },
+  "signatoryCommunity": { "contient": ["secretaire"] }
+}

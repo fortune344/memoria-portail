@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listConventions, STATE_LABEL, type ConventionRow } from "@/lib/conventions";
-import { aiEnabled } from "@/lib/ai";
+import { aiEnabled, conventionsAiAllowed } from "@/lib/ai";
 import { PageHeader, Card, CardTitle, Badge, Dot, Empty } from "@/components/ui";
 import { ConventionTimeline } from "@/components/charts";
 import { CommitmentMeter } from "@/components/CommitmentMeter";
@@ -39,7 +39,8 @@ function PreavisCell({ c }: { c: ConventionRow }) {
 }
 
 export default async function ConventionsPage() {
-  const list = await listConventions();
+  const [list, aiScan] = await Promise.all([listConventions(), conventionsAiAllowed()]);
+  const scanIa = aiScan && aiEnabled();
   const today = todayISO();
   const inForce = list.filter((c) => c.state === "active" || c.state === "a_renouveler");
   const valued = inForce.reduce((a, c) => a + (c.amountFcfa ?? 0), 0);
@@ -68,7 +69,7 @@ export default async function ConventionsPage() {
         description={summary}
         actions={
           <Link href="/espace/conventions/nouvelle" className="btn-primary">
-            + Nouvelle convention{aiEnabled() && <span className="font-normal text-white/60">· scan IA</span>}
+            + Nouvelle convention{scanIa && <span className="font-normal text-white/60">· scan IA</span>}
           </Link>
         }
       />

@@ -101,9 +101,11 @@ export function ReportEditor({
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error ?? "La rédaction a échoué. Réessayez.");
       }
-      setAiMode(res.headers.get("X-Memoria-AI"));
+      const mode = res.headers.get("X-Memoria-AI");
+      setAiMode(mode);
       await readStream(res.body, (t) => setReport((r) => r + t));
-      setAiUsed(true);
+      // Le compte rendu n'est marqué « rédigé par l'IA » que si une IA l'a réellement rédigé.
+      setAiUsed(mode === "claude" || mode === "gemini");
     } catch (e) {
       setReport(before);
       setAiError(e instanceof Error ? e.message : "La rédaction a échoué. Réessayez.");

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiGuard, json } from "@/lib/api";
 import { audit } from "@/lib/authz";
-import { streamText, textResponse } from "@/lib/ai";
+import { conventionsAiAllowed, streamText, textResponse } from "@/lib/ai";
 import { listCommunities, listEvents } from "@/lib/data";
 import { listConventions, STATE_LABEL } from "@/lib/conventions";
 import { EVENT_TYPES, EVENT_STATUS, fmtDate } from "@/lib/format";
@@ -21,11 +21,13 @@ export async function POST(req: Request) {
   const isAdmin = u.role === "admin";
   const scopeId = isAdmin ? undefined : (u.communityId ?? "∅");
 
-  // Contexte limité au périmètre du rôle ; conventions seulement pour les admins ; jamais de coordonnées.
+  // Contexte limité au périmètre du rôle ; jamais de coordonnées. Conventions : admins seulement,
+  // et seulement si l'Institut autorise leur envoi à un fournisseur d'IA (réglage « Intégrations »).
+  const withConventions = isAdmin && (await conventionsAiAllowed());
   const [comms, evts, convs] = await Promise.all([
     listCommunities(isAdmin ? {} : { ids: [scopeId!] }),
     listEvents({ communityId: scopeId, order: "asc", limit: 2000 }),
-    isAdmin ? listConventions() : Promise.resolve([]),
+    withConventions ? listConventions() : Promise.resolve([]),
   ]);
   const ctx = [
     `# Communautés (${comms.length})`,
@@ -36,11 +38,14 @@ export async function POST(req: Request) {
       (e) =>
         `- [${new Date(e.startsAt).toISOString().slice(0, 10)}] ${e.title} | ${e.communityName} | ${EVENT_TYPES[e.type]} | ${EVENT_STATUS[e.status]} | ${e.venue} | participants ${e.retained.total}, jeunes ${e.retained.youth}, femmes ${e.retained.women}${e.report ? ` | CR : ${e.report.replace(/\s+/g, " ").slice(0, 220)}` : " | pas de compte rendu"}`,
     ),
-    ...(isAdmin
+    ...(withConventions
       ? [
           "",
           `# Conventions (${convs.length}) — confidentiel, admins uniquement`,
-          ...convs.map((c) => `- ${c.reference} | ${c.communityName} | du ${c.startsOn} au ${c.endsOn} | ${STATE_LABEL[c.state]} | préavis ${c.noticeDays} j (date limite ${c.deadline}) | ${c.renewal} | ${c.amountFcfa ?? "?"} FCFA | objet : ${c.object}`),
+          ...convs.map(
+            (c) =>
+              `- ${c.reference} | ${c.communityName} | du ${c.startsOn} au ${c.endsOn} | ${STATE_LABEL[c.state]} | préavis ${c.noticeDays} j (date limite ${c.deadline}) | ${c.renewal} | ${c.amountFcfa ?? "?"} FCFA | engagement ${c.commitment ? `${c.commitment.done} événements réalisés sur ${c.commitment.target} du ${c.commitment.periodStart} au ${c.commitment.periodEnd}` : "aucun"} | objet : ${c.object}`,
+          ),
         ]
       : []),
   ].join("\n");
@@ -56,7 +61,7 @@ Réponses courtes et précises (Markdown léger, listes si utile), avec les chif
 Si la question sort du périmètre de l'archive ou si l'information n'y est pas, dis-le simplement.
 Aujourd'hui : ${fmtDate(new Date())}.`,
     messages: [
-      { role: "user", content: [{ type: "text", text: `Archive Mémoria (données à jour) :\n\n${ctx}`, cache_control: { type: "ephemeral" } }, { type: "text", text: "Voici l'archive. Je vais te poser des questions." }] },
+      { role: "user", content: `Archive Mémoria (données à jour) :\n\n${ctx}\n\nVoici l'archive. Je vais te poser des questions.` },
       { role: "assistant", content: "Entendu, j'ai l'archive sous les yeux. Quelle est votre question ?" },
       ...parsed.data.messages,
     ],

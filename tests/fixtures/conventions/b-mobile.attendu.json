@@ -1,0 +1,17 @@
+{
+  "title": { "contient": ["mobile"] },
+  "reference": "IFT-CONV-2026-021",
+  "communityName": { "contient": ["mobile lome devs"] },
+  "object": { "contient": ["rencontres"] },
+  "signedOn": "2026-05-20",
+  "startsOn": "2026-06-01",
+  "endsOn": "2028-05-31",
+  "renewal": "expresse",
+  "noticeDays": 60,
+  "amountFcfa": 1500000,
+  "obligationsIft": { "contient": ["salle"] },
+  "obligationsCommunity": { "contient": ["participation"] },
+  "commitmentEventsPerYear": 12,
+  "signatoryIft": { "contient": ["directeur"] },
+  "signatoryCommunity": { "contient": ["coordinatrice"] }
+}

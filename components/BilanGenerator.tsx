@@ -47,7 +47,8 @@ export function BilanGenerator({
     try {
       const res = await fetch("/api/ia/bilan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from, to, communityId, audience }) });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? "La rédaction a échoué. Réessayez.");
-      const mode = res.headers.get("X-Memoria-AI") === "ia" ? "ia" : "repli";
+      // claude | gemini : rédigé par une IA (chiffres revérifiés) ; repli : texte sans IA.
+      const mode = res.headers.get("X-Memoria-AI") === "repli" ? "repli" : "ia";
       await readStream(res.body, (t) => setText((s) => s + t));
       setSource(mode);
     } catch (e) {

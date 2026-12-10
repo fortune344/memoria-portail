@@ -1,6 +1,6 @@
 import { apiGuard, json } from "@/lib/api";
 import { audit } from "@/lib/authz";
-import { aiEnabled, extractConvention } from "@/lib/ai";
+import { aiEnabled, conventionsAiAllowed, extractConvention } from "@/lib/ai";
 import { listCommunities } from "@/lib/data";
 
 const MAX = 8 * 1024 * 1024;
@@ -9,7 +9,8 @@ const TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 export async function POST(req: Request) {
   const u = await apiGuard({ admin: true });
   if (u instanceof Response) return u;
-  if (!aiEnabled()) return json({ error: "La lecture automatique nécessite la clé API Claude (ANTHROPIC_API_KEY)." }, 503);
+  if (!(await conventionsAiAllowed())) return json({ error: "Lecture par l'IA désactivée : saisissez la convention." }, 409);
+  if (!aiEnabled()) return json({ error: "La lecture automatique nécessite une clé d'IA (GEMINI_API_KEY, gratuite, ou ANTHROPIC_API_KEY)." }, 503);
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return json({ error: "Aucun fichier reçu" }, 400);

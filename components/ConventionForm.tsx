@@ -37,6 +37,8 @@ export function ConventionForm({
   submitLabel,
   aiAvailable,
   showScan,
+  scanBlocked = false,
+  freeTier = false,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   initial: Values;
@@ -44,6 +46,10 @@ export function ConventionForm({
   submitLabel: string;
   aiAvailable: boolean;
   showScan: boolean;
+  /** L'Institut a désactivé l'envoi des conventions à l'IA : saisie manuelle, scan joint tel quel. */
+  scanBlocked?: boolean;
+  /** Le fournisseur actif est une offre gratuite (Gemini) : le document peut être conservé et relu par le fournisseur. */
+  freeTier?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [v, setV] = useState<Values>(() => ({ renewal: "expresse", noticeDays: "60", ...initial }));
@@ -100,7 +106,18 @@ export function ConventionForm({
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="aiExtracted" value={scan.result ? "1" : "0"} />
-      {showScan && (
+      {showScan && scanBlocked && (
+        <section className="card flex gap-3 px-5 py-4">
+          <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-plane text-[14px] text-ink-2">🔒</span>
+          <div>
+            <p className="font-semibold">Lecture par l&apos;IA désactivée pour les conventions</p>
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
+              L&apos;Institut a choisi de ne pas envoyer ses conventions à un service d&apos;IA. Saisissez les champs ci-dessous ; vous pouvez joindre le scan, il reste dans le registre, visible des seuls admins.
+            </p>
+          </div>
+        </section>
+      )}
+      {showScan && !scanBlocked && (
         <section className="card overflow-hidden">
           <div className="grid gap-0 md:grid-cols-[1fr_1.1fr]">
             <div className="flex flex-col justify-center gap-3 bg-ink p-6 text-white">
@@ -135,7 +152,12 @@ export function ConventionForm({
                   }}
                 />
               </label>
-              {!aiAvailable && <p className="mt-2 text-[12px] text-warn-ink">▲ IA non configurée : le fichier sera joint, à remplir manuellement.</p>}
+              {!aiAvailable && <p className="mt-2 text-[12px] text-warn-ink">▲ Aucune IA configurée : le fichier sera joint, à remplir manuellement.</p>}
+              {aiAvailable && freeTier && (
+                <p className="mt-2 text-[12px] text-warn-ink">
+                  ▲ IA gratuite (Gemini) : Google peut conserver et faire relire le document. Pour une convention réelle et confidentielle, saisissez-la, ou utilisez une offre payante.
+                </p>
+              )}
               {scan.error && <p role="alert" className="mt-2 text-[13px] text-crit-ink">{scan.error}</p>}
               {scan.result && (
                 <div className="mt-3 rounded-lg border border-[#6a4ce2]/30 bg-[#f4f1fe] p-3 text-[13px]">
@@ -226,9 +248,9 @@ export function ConventionForm({
           <div><label className="label" htmlFor="amountFcfa">Montant / valorisation (FCFA)</label><input id="amountFcfa" name="amountFcfa" type="number" min="0" value={values.amountFcfa ?? ""} onChange={set("amountFcfa")} className={cls("amountFcfa")} /></div>
         </div>
         <div><label className="label" htmlFor="notes">Notes internes</label><textarea id="notes" name="notes" rows={2} value={values.notes ?? ""} onChange={set("notes")} className="field" /></div>
-        {!showScan && (
+        {(!showScan || scanBlocked) && (
           <div>
-            <label className="label" htmlFor="file">Ajouter un scan</label>
+            <label className="label" htmlFor="file">{scanBlocked ? "Joindre le scan (facultatif)" : "Ajouter un scan"}</label>
             <input id="file" type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="text-[14px]" />
           </div>
         )}

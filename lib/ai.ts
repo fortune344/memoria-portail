@@ -1,39 +1,46 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { z } from "zod";
+import { claudeExtract, claudeStream } from "@/lib/ai/claude";
+import { geminiExtract, geminiStream } from "@/lib/ai/gemini";
+import { aiProvider, type AiProvider, type ChatMessage, type Effort, type ConventionExtraction as Extraction } from "@/lib/ai/provider";
+import { getSetting } from "@/lib/settings";
 
 /**
- * Couche IA (Claude, API Anthropic).
- * - Modèle : Claude Opus 5.5, avec repli automatique côté serveur si une requête est refusée.
- * - Sans clé ANTHROPIC_API_KEY, chaque fonction a un repli déterministe : le portail reste utilisable.
+ * Façade IA : les appelants n'importent aucun SDK.
+ * - Fournisseur : Claude si ANTHROPIC_API_KEY, sinon Gemini (offre gratuite) si GEMINI_API_KEY, sinon repli.
+ * - Repli : chaque fonction a un équivalent sans IA ; le portail reste entièrement utilisable.
  * - Minimisation : aucune coordonnée personnelle (référents) n'est jamais envoyée au modèle.
  */
 
-export const AI_MODEL = "claude-opus-5-5";
-const BETAS = ["server-side-fallback-2026-07-01"];
+export { aiProvider, ConventionExtraction, type AiProvider, type ChatMessage } from "@/lib/ai/provider";
 
-export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+export const aiEnabled = () => aiProvider() !== "repli";
 
-let _client: Anthropic | null = null;
-const client = () => (_client ??= new Anthropic());
+export const PROVIDER_LABEL: Record<AiProvider, string> = { claude: "Claude (Anthropic)", gemini: "Gemini (Google, offre gratuite)", repli: "sans IA" };
 
-const SYSTEM_BASE = `Tu es l'assistant de « Mémoria », le portail de l'Institut français du Togo (IFT) qui archive les activités des communautés tech partenaires de Lomé.
-Tu écris en français, dans un registre professionnel, clair et sobre, adapté à des rapports institutionnels.
-Tu ne t'appuies que sur les informations fournies ; tu n'inventes jamais de chiffre, de nom ou de fait. Si une information manque, tu l'indiques.
-Les dates sont exprimées à l'heure de Lomé (GMT). « Jeunes » = participants de 15 à 35 ans.`;
+/** Raison courte et compréhensible d'une panne du fournisseur. */
+function describeError(e: unknown) {
+  const status = (e as { status?: number } | null)?.status;
+  const msg = e instanceof Error ? e.message : "";
+  // Gemini répond 400 (et non 401) à une clé invalide.
+  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid/i.test(msg)) return "clé API refusée";
+  if (status === 429) return "quota atteint, réessayez dans un instant";
+  if (typeof status === "number") return `erreur du service (${status})`;
+  if (/fetch|network|ECONN|ETIMEDOUT|timeout|abort/i.test(msg)) return "service injoignable";
+  return "erreur inattendue";
+}
 
 /* ───────── Texte en flux (comptes rendus, bilans, réponses) ───────── */
 
 export function streamText(opts: {
   system: string;
-  messages: Anthropic.Beta.BetaMessageParam[];
-  effort?: "low" | "medium" | "high";
+  messages: ChatMessage[];
   maxTokens?: number;
+  effort?: Effort;
   fallbackText: () => string;
 }): ReadableStream<Uint8Array> {
   const enc = new TextEncoder();
-  if (!aiEnabled()) {
+  const provider = aiProvider();
+  if (provider === "repli") {
     const text = opts.fallbackText();
     return new ReadableStream({
       async start(ctrl) {
@@ -46,37 +53,16 @@ export function streamText(opts: {
       },
     });
   }
+  const run = provider === "claude" ? claudeStream : geminiStream;
   return new ReadableStream({
     async start(ctrl) {
+      const push = (t: string) => ctrl.enqueue(enc.encode(t));
       try {
-        const stream = client().beta.messages.stream({
-          model: AI_MODEL,
-          max_tokens: opts.maxTokens ?? 8000,
-          betas: BETAS,
-          fallbacks: "default",
-          output_config: { effort: opts.effort ?? "medium" },
-          system: [{ type: "text", text: `${SYSTEM_BASE}\n\n${opts.system}` }],
-          messages: opts.messages,
-        });
-        stream.on("text", (t) => ctrl.enqueue(enc.encode(t)));
-        const final = await stream.finalMessage();
-        if (final.stop_reason === "refusal") {
-          ctrl.enqueue(enc.encode("\n\n_La demande n'a pas pu être traitée par l'IA. Reformulez ou rédigez manuellement._"));
-        } else if (final.stop_reason === "max_tokens") {
-          ctrl.enqueue(enc.encode("\n\n_(texte tronqué : longueur maximale atteinte)_"));
-        }
+        await run({ system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens, effort: opts.effort }, push);
       } catch (e) {
-        const msg =
-          e instanceof Anthropic.AuthenticationError
-            ? "clé API invalide"
-            : e instanceof Anthropic.RateLimitError
-              ? "trop de requêtes, réessayez dans un instant"
-              : e instanceof Anthropic.APIError
-                ? `erreur du service (${e.status ?? "réseau"})`
-                : "erreur inattendue";
-        console.error("[ia]", e);
-        ctrl.enqueue(enc.encode(`\n\n_L'IA est momentanément indisponible : ${msg}._\n\n`));
-        ctrl.enqueue(enc.encode(opts.fallbackText()));
+        console.error(`[ia:${provider}]`, e);
+        push(`\n\n_L'IA est momentanément indisponible : ${describeError(e)}._\n\n`);
+        push(opts.fallbackText());
       } finally {
         ctrl.close();
       }
@@ -84,70 +70,32 @@ export function streamText(opts: {
   });
 }
 
-export function textResponse(stream: ReadableStream<Uint8Array>, mode: "ia" | "repli" = aiEnabled() ? "ia" : "repli") {
+export function textResponse(stream: ReadableStream<Uint8Array>, provider: AiProvider = aiProvider()) {
   return new Response(stream, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-Memoria-AI": mode,
+      "X-Memoria-AI": provider,
     },
   });
 }
 
 /* ───────── Lecture d'une convention papier (photo ou PDF) ───────── */
 
-export const ConventionExtraction = z.object({
-  title: z.string().describe("Intitulé de la convention"),
-  reference: z.string().nullable().describe("Numéro ou référence de la convention si présent"),
-  communityName: z.string().nullable().describe("Nom de la communauté / association signataire"),
-  object: z.string().describe("Objet de la convention, en une ou deux phrases"),
-  signedOn: z.string().nullable().describe("Date de signature, format AAAA-MM-JJ"),
-  startsOn: z.string().nullable().describe("Date de prise d'effet, format AAAA-MM-JJ"),
-  endsOn: z.string().nullable().describe("Date de fin / échéance, format AAAA-MM-JJ. Calculer à partir de la durée si besoin."),
-  renewal: z.enum(["aucun", "tacite", "expresse"]).describe("Modalité de renouvellement"),
-  noticeDays: z.number().int().nullable().describe("Préavis en jours pour dénoncer ou renouveler"),
-  amountFcfa: z.number().int().nullable().describe("Montant ou valorisation en FCFA, si mentionné"),
-  obligationsIft: z.string().describe("Engagements de l'Institut français, en liste à puces courte"),
-  obligationsCommunity: z.string().describe("Engagements de la communauté, en liste à puces courte"),
-  commitmentEventsPerYear: z
-    .number()
-    .int()
-    .nullable()
-    .describe("Nombre d'événements que la communauté s'engage à organiser par an, s'il est écrit ; sinon null"),
-  signatoryIft: z.string().nullable().describe("Signataire pour l'Institut (fonction)"),
-  signatoryCommunity: z.string().nullable().describe("Signataire pour la communauté (fonction)"),
-  confidence: z.enum(["haute", "moyenne", "faible"]).describe("Confiance globale dans la lecture du document"),
-  warnings: z.array(z.string()).describe("Points illisibles, ambigus ou à vérifier par l'agent"),
-});
-export type ConventionExtraction = z.infer<typeof ConventionExtraction>;
-
-export async function extractConvention(file: { base64: string; mediaType: string }): Promise<ConventionExtraction> {
-  const doc: Anthropic.Beta.BetaContentBlockParam =
-    file.mediaType === "application/pdf"
-      ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: file.base64 } }
-      : {
-          type: "image",
-          source: {
-            type: "base64",
-            media_type: file.mediaType as "image/jpeg" | "image/png" | "image/webp" | "image/gif",
-            data: file.base64,
-          },
-        };
-  const res = await client().beta.messages.parse({
-    model: AI_MODEL,
-    max_tokens: 16000,
-    betas: BETAS,
-    fallbacks: "default",
-    output_config: { effort: "medium", format: betaZodOutputFormat(ConventionExtraction) },
-    system: `${SYSTEM_BASE}
-
-Tu lis des conventions de partenariat papier (photographiées ou scannées) entre l'Institut français du Togo et des communautés.
-Extrais fidèlement les champs demandés. Les dates au format AAAA-MM-JJ. Si la fin n'est pas écrite mais qu'une durée l'est (ex. « deux ans à compter de la signature »), calcule-la et signale-le dans warnings.
-N'invente rien : mets null et ajoute un avertissement quand une information est absente ou illisible.`,
-    messages: [{ role: "user", content: [doc, { type: "text", text: "Extrais les informations de cette convention." }] }],
-  });
-  if (res.stop_reason === "refusal" || !res.parsed_output) {
-    throw new Error("Lecture impossible : le document n'a pas pu être analysé.");
+export async function extractConvention(file: { base64: string; mediaType: string }): Promise<Extraction> {
+  const provider = aiProvider();
+  if (provider === "repli") throw new Error("Aucune IA n'est configurée sur cette instance.");
+  try {
+    return await (provider === "claude" ? claudeExtract(file) : geminiExtract(file));
+  } catch (e) {
+    // Nos propres messages (« Lecture impossible… », « Lecture incomplète… ») sont déjà rédigés pour l'utilisateur.
+    if (e instanceof Error && /^Lecture /.test(e.message)) throw e;
+    console.error(`[ia:${provider}] lecture de convention`, e);
+    throw new Error(`Lecture impossible : ${describeError(e)}.`);
   }
-  return res.parsed_output;
+}
+
+/** L'admin peut interdire l'envoi des conventions (confidentielles) à un fournisseur d'IA. */
+export async function conventionsAiAllowed(): Promise<boolean> {
+  return (await getSetting("ai.conventions_allowed")) === "true";
 }

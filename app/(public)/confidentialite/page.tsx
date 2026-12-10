@@ -34,7 +34,10 @@ export default function Confidentialite() {
       <ul>
         <li>Les coordonnées des référents ne sont <strong>jamais publiées</strong> ni transmises à un service d&apos;IA. Elles sont visibles de l&apos;Institut et du responsable de la communauté concernée.</li>
         <li>Le registre des conventions est réservé aux administrateurs de l&apos;Institut ; chaque consultation est journalisée.</li>
-        <li>Les fonctions d&apos;IA (Claude, Anthropic) ne reçoivent que des données d&apos;activité (titres, dates, chiffres agrégés, comptes rendus) ou le document de convention lu à la demande d&apos;un administrateur.</li>
+        <li>
+          Les fonctions d&apos;IA sont facultatives : tous les chiffres sont calculés sans elles. Quand l&apos;Institut en active une (Gemini de Google, offre gratuite, ou Claude d&apos;Anthropic), elle ne reçoit que des données d&apos;activité (titres, dates, chiffres agrégés, comptes rendus), et le document d&apos;une convention seulement si l&apos;Institut l&apos;autorise et qu&apos;un administrateur le fait lire.
+          Sur l&apos;offre gratuite de Gemini, Google peut utiliser les contenus reçus pour améliorer ses services et les faire relire par des personnes : c&apos;est pourquoi l&apos;envoi des conventions peut être désactivé, et aucune coordonnée n&apos;est jamais envoyée.
+        </li>
       </ul>
       <h2>Durée de conservation</h2>
       <p>Coordonnées des référents : 2 ans à compter du consentement, puis revue ou effacement. Historique des événements : conservé comme archive de l&apos;Institut.</p>

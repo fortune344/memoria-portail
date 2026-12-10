@@ -1,0 +1,17 @@
+{
+  "title": { "contient": ["datalab"] },
+  "reference": "IFT-CONV-2026-014",
+  "communityName": { "contient": ["datalab"] },
+  "object": { "contient": ["mediatheque", "donnees ouvertes"] },
+  "signedOn": "2026-03-02",
+  "startsOn": "2026-03-15",
+  "endsOn": "2028-03-14",
+  "renewal": "tacite",
+  "noticeDays": 90,
+  "amountFcfa": 1200000,
+  "obligationsIft": { "contient": ["mediatheque"] },
+  "obligationsCommunity": { "contient": ["ateliers", "compte rendu"] },
+  "commitmentEventsPerYear": 6,
+  "signatoryIft": { "contient": ["directrice"] },
+  "signatoryCommunity": { "contient": ["president"] }
+}
