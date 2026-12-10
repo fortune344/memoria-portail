@@ -127,5 +127,14 @@ mark.num-bad { background: var(--color-crit-soft); color: var(--color-crit); bor
   html, body { background: #fff !important; }
   body { font-size: 11pt; }
   .card { border-color: #ccc; break-inside: avoid; }
+  /* Un texte long (bilan) coule d'une page à l'autre, sans cadre. */
+  .card.print-flow { break-inside: auto; border: 0; border-radius: 0; background: transparent; }
   a { text-decoration: none; color: inherit; }
+  .rise { animation: none; }
+  .prose-memoria h1, .prose-memoria h2 { font-family: var(--font-serif); break-after: avoid; }
+  .prose-memoria h1 { font-size: 22pt; }
+  .prose-memoria h2 { font-size: 15pt; }
+  .prose-memoria p, .prose-memoria li { font-size: 11pt; }
+  .prose-memoria ul, .prose-memoria ol { break-inside: avoid; }
+  mark, .print-exact { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

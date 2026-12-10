@@ -27,7 +27,7 @@ export function factsMarkdown(stats: Stats, label: string, scopeName: string) {
     const best = [...months].sort((a, b) => b.participants - a.participants)[0];
     L.push(`Mois le plus fréquenté : ${best.month} (${fmtNum(best.participants)} participants, ${best.events} événements).`, "");
   }
-  const top = stats.events.filter((e) => e.status === "realise").sort((a, b) => b.participantsTotal - a.participantsTotal).slice(0, 5);
+  const top = stats.events.filter((e) => e.status === "realise").sort((a, b) => b.retained.total - a.retained.total).slice(0, 5);
   if (top.length) {
     L.push("## Événements les plus suivis");
     for (const e of top) L.push(`- ${e.title} — ${e.communityName}, ${fmtDate(e.startsAt)} : ${e.retained.total} participants`);
