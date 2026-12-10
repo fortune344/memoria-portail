@@ -7,15 +7,15 @@ const fail = (email: string | null, minAgo: number) => ({ entityId: email, creat
 
 describe("auditSentence", () => {
   it("un acteur nul s'affiche « Système »", () => {
-    expect(auditSentence({ actorName: null, action: "demo.reset", summary: "" })).toBe("Système — Démonstration remise à zéro");
+    expect(auditSentence({ actorName: null, action: "demo.reset", summary: "" })).toBe("Système · Démonstration remise à zéro");
   });
   it("nom, action lisible et détail", () => {
     expect(auditSentence({ actorName: "Afi Mensah", action: "event.report", summary: "« Atelier Python (#3) »" })).toBe(
-      "Afi Mensah — Compte rendu modifié : « Atelier Python (#3) »",
+      "Afi Mensah · Compte rendu modifié : « Atelier Python (#3) »",
     );
   });
   it("pas de redite quand le détail commence par l'action", () => {
-    expect(auditSentence({ actorName: "Admin", action: "auth.login", summary: "Connexion réussie" })).toBe("Admin — Connexion réussie");
+    expect(auditSentence({ actorName: "Admin", action: "auth.login", summary: "Connexion réussie" })).toBe("Admin · Connexion réussie");
   });
   it("pas de redite quand le détail nomme déjà la personne", () => {
     expect(auditSentence({ actorName: "x@exemple.tg", action: "auth.failed", summary: "Échec de connexion pour x@exemple.tg" })).toBe(

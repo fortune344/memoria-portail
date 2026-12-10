@@ -68,7 +68,7 @@ export default async function IntegrationsPage() {
                     <b>API token</b>.
                   </li>
                   <li>
-                    Dans Notion, créez une page «&nbsp;Mémoria — Archive&nbsp;». Menu <b>•••</b> en haut à droite, <b>Add connections</b>, choisissez
+                    Dans Notion, créez une page «&nbsp;Archive Mémoria&nbsp;». Menu <b>•••</b> en haut à droite, <b>Connections</b>, puis <b>+ Add connection</b>, choisissez
                     «&nbsp;Mémoria&nbsp;». Copiez l&apos;identifiant de la page : les 32 caractères à la fin de son lien.
                   </li>
                   <li>

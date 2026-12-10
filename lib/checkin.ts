@@ -93,7 +93,7 @@ button{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:12px;ba
 .b{display:block;margin-top:22px;padding:12px 14px;border-radius:10px;background:#eef0f3;color:#4a505c;font-size:14px;text-decoration:none}.b b{color:#0f1115}`;
 
 function shell(title: string, body: string): string {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Présence</title><style>${CSS}</style></head><body><main>${body}<a class="b" href="/confidentialite#presence"><b>Données anonymes</b> — aucun nom, aucune adresse IP. En savoir plus</a></main></body></html>`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Présence</title><style>${CSS}</style></head><body><main>${body}<a class="b" href="/confidentialite#presence"><b>Données anonymes</b> : aucun nom, aucune adresse IP. En savoir plus</a></main></body></html>`;
 }
 
 const radios = <T extends string>(name: string, legend: string, labels: Record<T, string>) =>

@@ -69,7 +69,7 @@ describe("GET /api/conventions/[id]/agenda", () => {
     expect(res.headers.get("Content-Disposition")).toMatch(/^attachment; filename=".+\.ics"$/);
     const body = await res.text();
     expect(body).toContain("BEGIN:VCALENDAR");
-    expect(body).toContain(`SUMMARY:Préavis — ${conv.reference}`);
+    expect(body).toContain(`SUMMARY:Préavis de la convention ${conv.reference}`);
     expect(body).not.toMatch(/FCFA/);
     expect(audits.map((a) => a.action)).toEqual(["convention.agenda"]);
   });

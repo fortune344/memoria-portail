@@ -18,14 +18,14 @@ export async function GET(req: Request) {
 
   if (format === "md") {
     const md = [
-      `# Historique des événements — export du ${fmtDate(new Date())}`,
+      `# Historique des événements, export du ${fmtDate(new Date())}`,
       "",
       ...list.flatMap((e) => [
         `## ${e.title}`,
         `- Communauté : ${e.communityName}`,
-        `- Date : ${fmtDate(e.startsAt)} — ${e.venue}`,
+        `- Date : ${fmtDate(e.startsAt)}, ${e.venue}`,
         `- Format : ${EVENT_TYPES[e.type]} · Statut : ${EVENT_STATUS[e.status]}`,
-        `- Participants : ${e.retained.total} (jeunes ${e.retained.youth}, femmes ${e.retained.women}) — ${e.retained.source === "mesure" ? "mesuré par QR" : "déclaré"}`,
+        `- Participants : ${e.retained.total} (jeunes ${e.retained.youth}, femmes ${e.retained.women}), ${e.retained.source === "mesure" ? "mesuré par QR" : "déclaré"}`,
         "",
         e.report ?? "_Pas de compte rendu._",
         "",

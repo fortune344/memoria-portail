@@ -151,8 +151,8 @@ export default async function ConventionsPage() {
                         {c.aiExtracted && <span className="ml-1.5 text-[11px] text-[#6a4ce2]" title="Saisie assistée par IA">✦</span>}
                       </td>
                       <td className="px-3 py-3.5"><span className="flex items-center gap-2"><Dot color={c.communityColor} size={8} />{c.communityName}</span></td>
-                      <td className="tnum px-3 py-3.5">{fmtDate(c.endsOn)}<span className="block text-[12px] text-ink-3">{RENEWAL[c.renewal]}</span></td>
-                      <td className="tnum px-3 py-3.5"><PreavisCell c={c} /></td>
+                      <td className="px-3 py-3.5">{fmtDate(c.endsOn)}<span className="block text-[12px] text-ink-3">{RENEWAL[c.renewal]}</span></td>
+                      <td className="px-3 py-3.5"><PreavisCell c={c} /></td>
                       <td className="px-3 py-3.5">{c.commitment ? <CommitmentMeter c={c.commitment} today={today} compact /> : <span className="text-ink-3">—</span>}</td>
                       <td className="tnum px-3 py-3.5 text-right">{c.amountFcfa != null ? new Intl.NumberFormat("fr-FR").format(c.amountFcfa) : "—"}</td>
                       <td className="px-5 py-3.5"><Badge tone={tone(c.state)}>{STATE_LABEL[c.state]}</Badge></td>
@@ -176,8 +176,8 @@ export default async function ConventionsPage() {
                     <Badge tone={tone(c.state)}>{STATE_LABEL[c.state]}</Badge>
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
-                    <div><dt className="text-ink-3">Échéance</dt><dd className="tnum">{fmtDate(c.endsOn)}</dd></div>
-                    <div><dt className="text-ink-3">Préavis</dt><dd className="tnum"><PreavisCell c={c} /></dd></div>
+                    <div><dt className="text-ink-3">Échéance</dt><dd>{fmtDate(c.endsOn)}</dd></div>
+                    <div><dt className="text-ink-3">Préavis</dt><dd><PreavisCell c={c} /></dd></div>
                   </dl>
                   {c.commitment && <div className="mt-3"><CommitmentMeter c={c.commitment} today={today} compact /></div>}
                 </Link>

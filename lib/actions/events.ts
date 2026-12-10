@@ -185,7 +185,7 @@ async function checkinAction(form: FormData, kind: "open" | "close" | "regenerat
     await db.update(events).set({ checkinToken: newCheckinToken() }).where(eq(events.id, id));
   }
   const what = { open: "Ouverture de la présence", close: "Fermeture de la présence", regenerate: "Nouveau QR (l'ancien n'est plus valable)" }[kind];
-  await audit(u, `checkin.${kind}`, { entityType: "event", entityId: id, summary: `${what} — « ${e.title} »` });
+  await audit(u, `checkin.${kind}`, { entityType: "event", entityId: id, summary: `${what} : « ${e.title} »` });
   revalidatePath(`/espace/evenements/${id}`);
 }
 

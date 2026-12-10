@@ -119,11 +119,11 @@ export function conventionIcs(
     ...event(
       "preavis",
       deadline,
-      `Préavis — ${c.reference}`,
+      `Préavis de la convention ${c.reference}`,
       `Date limite pour décider du renouvellement de la convention « ${c.title} » avec ${communityName} (échéance le ${fmtDate(c.endsOn)}).`,
       `Dans 7 jours : date limite de préavis de la convention ${c.reference}.`,
     ),
-    ...event("fin", c.endsOn, `Fin — ${c.reference}`, `Échéance de la convention « ${c.title} » avec ${communityName}.`),
+    ...event("fin", c.endsOn, `Fin de la convention ${c.reference}`, `Échéance de la convention « ${c.title} » avec ${communityName}.`),
     "END:VCALENDAR",
   ];
   return lines.map(fold).join("\r\n") + "\r\n";

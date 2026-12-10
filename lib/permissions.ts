@@ -18,6 +18,16 @@ export function maskIp(ip: string | null | undefined) {
   if (!ip) return null;
   const v4 = ip.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
   if (v4) return `${v4[1]}.${v4[2]}.${v4[3]}.0`;
-  if (ip.includes(":")) return ip.split(":").slice(0, 3).join(":") + "::";
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return maskIp(mapped[1]);
+  if (ip.includes(":")) {
+    // Au plus les trois premiers groupes, en s'arrêtant à la partie abrégée (« :: »).
+    const head: string[] = [];
+    for (const g of ip.split(":")) {
+      if (!g || head.length === 3) break;
+      head.push(g);
+    }
+    return head.join(":") + "::";
+  }
   return null;
 }

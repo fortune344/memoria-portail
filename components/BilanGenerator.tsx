@@ -85,7 +85,7 @@ export function BilanGenerator({
       const res = await fetch("/api/export/notion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "bilan", title: `Bilan ${scopeName} — ${from} au ${to}`, markdown: text }),
+        body: JSON.stringify({ kind: "bilan", title: `Bilan ${scopeName}, du ${from} au ${to}`, markdown: text }),
       });
       const j = await res.json().catch(() => ({}));
       setMsg(res.ok ? "✓ Page créée dans Notion" : (j.error ?? "Envoi impossible."));

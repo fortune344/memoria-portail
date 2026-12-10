@@ -198,7 +198,7 @@ export default async function JournalPage({
             <tbody className="divide-y divide-line">
               {rows.map((r) => (
                 <tr key={r.id} className="align-top">
-                  <td className="tnum whitespace-nowrap px-5 py-3 text-ink-2">{fmtDateTime(r.at)}</td>
+                  <td className="whitespace-nowrap px-5 py-3 text-ink-2">{fmtDateTime(r.at)}</td>
                   <td className="px-3 py-3" title={r.action}><Badge tone={tone(r.action)} wrap>{actionLabel(r.action)}</Badge></td>
                   <td className="px-3 py-3">{r.summary || "—"}</td>
                   <td className="px-3 py-3">
@@ -213,7 +213,7 @@ export default async function JournalPage({
                       <span className="text-ink-3">Système</span>
                     )}
                   </td>
-                  <td className="tnum whitespace-nowrap px-5 py-3 text-ink-3">{r.ip ?? "—"}</td>
+                  <td className="whitespace-nowrap px-5 py-3 text-ink-3">{r.ip ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -224,13 +224,13 @@ export default async function JournalPage({
           {rows.map((r) => (
             <li key={r.id} className="px-4 py-3">
               <p className="flex items-center justify-between gap-2 text-[12px] text-ink-3">
-                <span className="tnum">{fmtDateTime(r.at)}</span>
+                <span>{fmtDateTime(r.at)}</span>
                 <Badge tone={tone(r.action)}>{actionLabel(r.action)}</Badge>
               </p>
               <p className="mt-1 text-[14px]">
                 {auditSentence({ actorName: r.actorName ?? r.actorEmail ?? (r.action === "auth.failed" ? r.entityId : null), action: r.action, summary: r.summary })}
               </p>
-              {r.ip && <p className="tnum mt-0.5 text-[12px] text-ink-3">IP {r.ip}</p>}
+              {r.ip && <p className="mt-0.5 text-[12px] text-ink-3">IP {r.ip}</p>}
             </li>
           ))}
           {rows.length === 0 && <li className="p-4 text-[14px] text-ink-2">Aucune entrée pour ces filtres.</li>}

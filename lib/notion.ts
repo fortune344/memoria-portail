@@ -136,16 +136,16 @@ export async function prepareNotion(): Promise<void> {
   if (!parent) throw new NotionError("Page Notion parente manquante (NOTION_PARENT_PAGE_ID)", 0);
   let comm = await getSetting("notion.communities_ds");
   if (!comm) {
-    comm = await createDatabase(parent, "Communautés — Mémoria", COMMUNITY_SCHEMA);
+    comm = await createDatabase(parent, "Communautés (Mémoria)", COMMUNITY_SCHEMA);
     await setSetting("notion.communities_ds", comm);
   }
   if (!(await getSetting("notion.events_ds"))) {
-    await setSetting("notion.events_ds", await createDatabase(parent, "Événements — Mémoria", eventSchema(comm)));
+    await setSetting("notion.events_ds", await createDatabase(parent, "Événements (Mémoria)", eventSchema(comm)));
   }
   if (!(await getSetting("notion.bilans_page"))) {
     const p = await notionFetch<{ id: string }>("POST", "/pages", {
       parent: { type: "page_id", page_id: parent },
-      properties: { title: { title: text("Bilans d'impact — Mémoria") } },
+      properties: { title: { title: text("Bilans d'impact (Mémoria)") } },
     });
     await setSetting("notion.bilans_page", p.id);
   }

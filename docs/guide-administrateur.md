@@ -179,7 +179,7 @@ Au-delà de deux comptes rendus manquants, ou de deux événements à clôturer,
 1. Ouvrez le portail développeur de Notion : `app.notion.com/developers/connections`.
 2. Onglet « Developer connections », « New connection ». Nommez-la « Mémoria », choisissez la méthode « API token », puis « Create connection ».
 3. Onglet « Configuration » : copiez l'« API token ». Laissez la connexion lire, modifier et insérer du contenu.
-4. Créez une page « Mémoria — Archive ». Menu `•••` en haut à droite, « Connections », « + Add connection », choisissez « Mémoria » et confirmez. Sans ce partage, la connexion n'a accès à aucune page.
+4. Créez une page « Archive Mémoria ». Menu `•••` en haut à droite, « Connections », « + Add connection », choisissez « Mémoria » et confirmez. Sans ce partage, la connexion n'a accès à aucune page.
 5. Copiez l'identifiant de la page : les 32 caractères à la fin de son lien.
 
 **Chez l'hébergeur**
@@ -188,7 +188,7 @@ Au-delà de deux comptes rendus manquants, ou de deux événements à clôturer,
 
 **Dans Mémoria**
 
-7. Menu « Intégrations » : la carte « Archive Notion » affiche « À préparer ». Cliquez sur « Préparer l'espace Notion ». Mémoria crée sous votre page deux bases, « Communautés — Mémoria » et « Événements — Mémoria », et une page « Bilans d'impact — Mémoria ». La carte passe à « Branché ».
+7. Menu « Intégrations » : la carte « Archive Notion » affiche « À préparer ». Cliquez sur « Préparer l'espace Notion ». Mémoria crée sous votre page deux bases, « Communautés (Mémoria) » et « Événements (Mémoria) », et une page « Bilans d'impact (Mémoria) ». La carte passe à « Branché ».
 8. « Tout synchroniser » envoie l'existant (une minute environ), sans créer de doublon.
 
 **Ce qui part dans Notion :** les communautés (nom, statut, thèmes, quartier, lien public), les événements réalisés dont le compte rendu est enregistré (titre, date, format, statut, chiffres et leur origine, compte rendu) et les bilans que vous y envoyez.

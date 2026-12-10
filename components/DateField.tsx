@@ -69,7 +69,7 @@ export function DateField({
         aria-describedby={invalid ? `${id}-err` : undefined}
         onChange={(e) => handle(e.target.value)}
         onBlur={() => setTouched(true)}
-        className={`field tnum ${compact ? "py-1.5" : ""}`}
+        className={`field ${compact ? "py-1.5" : ""}`}
       />
       <input type="hidden" name={name} value={iso} />
       {invalid && (
@@ -122,7 +122,7 @@ export function TimeField({
           setText(/^\d{3,4}$/.test(raw) ? `${raw.slice(0, raw.length - 2)}:${raw.slice(-2)}` : raw.slice(0, 5));
         }}
         onBlur={() => setTouched(true)}
-        className="field tnum"
+        className="field"
       />
       <input type="hidden" name={name} value={normalized} />
       {invalid && <p className="mt-1 text-[12px] text-crit">Heure invalide : écrivez-la au format hh:mm (24 h).</p>}

@@ -77,9 +77,9 @@ Mémoria reste la source sûre : rôles, conventions étanches, données personn
 1. Créer une connexion interne Notion, méthode « API token », et partager avec elle une page parente.
 2. Renseigner `NOTION_TOKEN` et `NOTION_PARENT_PAGE_ID` chez l'hébergeur, puis redéployer.
 3. Menu « Intégrations », bouton « Préparer l'espace Notion ». Mémoria crée sous la page parente :
-   - la base « Communautés — Mémoria » : Nom, Statut, Thèmes, Quartier, Lien public ;
-   - la base « Événements — Mémoria » : Nom, Date, Communauté (relation), Format, Statut, Participants, Jeunes, Femmes, Source des chiffres (Mesuré ou Déclaré), Public, Lien Mémoria ;
-   - la page « Bilans d'impact — Mémoria ».
+   - la base « Communautés (Mémoria) » : Nom, Statut, Thèmes, Quartier, Lien public ;
+   - la base « Événements (Mémoria) » : Nom, Date, Communauté (relation), Format, Statut, Participants, Jeunes, Femmes, Source des chiffres (Mesuré ou Déclaré), Public, Lien Mémoria ;
+   - la page « Bilans d'impact (Mémoria) ».
 
    Les identifiants sont gardés dans la table `settings`. Relancer la préparation ne crée que ce qui manque. Il n'y a plus de base à créer à la main.
 4. « Tout synchroniser » rattrape l'existant sans créer de doublon.

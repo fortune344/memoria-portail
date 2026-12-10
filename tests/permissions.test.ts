@@ -34,6 +34,12 @@ describe("rôles et cloisonnement", () => {
     expect(maskIp("196.168.12.34")).toBe("196.168.12.0");
     expect(maskIp("2001:db8:85a3:8d3:1319:8a2e:370:7348")).toBe("2001:db8:85a3::");
     expect(maskIp(null)).toBeNull();
+  });
+
+  it("tronque aussi les IPv6 abrégées et les IPv4 écrites en IPv6", () => {
+    expect(maskIp("::1")).toBe("::");
+    expect(maskIp("2a01:e0a::1")).toBe("2a01:e0a::");
+    expect(maskIp("::ffff:196.168.12.34")).toBe("196.168.12.0");
     expect(maskIp("inconnu")).toBeNull();
   });
 });

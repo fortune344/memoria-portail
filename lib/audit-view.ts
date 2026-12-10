@@ -48,9 +48,9 @@ export function auditSentence(r: { actorName: string | null; action: string; sum
   const who = r.actorName?.trim() || "Système";
   const what = actionLabel(r.action);
   const detail = r.summary.trim();
-  if (!detail) return `${who} — ${what}`;
-  if (detail.toLowerCase().startsWith(what.toLowerCase())) return r.actorName && detail.includes(who) ? detail : `${who} — ${detail}`;
-  return `${who} — ${what} : ${detail}`;
+  if (!detail) return `${who} · ${what}`;
+  if (detail.toLowerCase().startsWith(what.toLowerCase())) return r.actorName && detail.includes(who) ? detail : `${who} · ${detail}`;
+  return `${who} · ${what} : ${detail}`;
 }
 
 const DAY = 86_400_000;

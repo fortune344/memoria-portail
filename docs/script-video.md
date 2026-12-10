@@ -63,7 +63,7 @@ Durée visée : 4 min 35 environ. Capture d'écran en 1080p, voix off en frança
 
 ## Plan 6. L'archivage Notion (2:25 à 2:45)
 
-**À l'écran :** rechargement de l'onglet « Après » : la carte « Archivage Notion » affiche « Archivé dans Notion le… ». Bascule vers l'onglet Notion : la base « Événements — Mémoria », la ligne de l'atelier avec ses chiffres et son compte rendu.
+**À l'écran :** rechargement de l'onglet « Après » : la carte « Archivage Notion » affiche « Archivé dans Notion le… ». Bascule vers l'onglet Notion : la base « Événements (Mémoria) », la ligne de l'atelier avec ses chiffres et son compte rendu.
 
 **Voix off :**
 > Dès que le compte rendu est enregistré, l'atelier part dans l'espace Notion de l'Institut : chiffres, origine des chiffres, compte rendu. Les conventions, les coordonnées et le journal n'y vont jamais.

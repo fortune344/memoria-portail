@@ -51,6 +51,12 @@ describe("verifyNumbers", () => {
 });
 
 describe("bilanMarkdown (sans IA)", () => {
+  it("s'écrit avec la ponctuation française courante, sans tiret cadratin", () => {
+    const md = bilanMarkdown(facts);
+    expect(md).not.toContain("—");
+    expect(md.split("\n")[0]).toBe(`# Bilan d'activité : ${facts.scope}`);
+  });
+
   it("contient les chiffres de la période et la note de fiabilité", () => {
     const md = bilanMarkdown(facts);
     expect(md).toContain("312 participants");

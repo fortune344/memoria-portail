@@ -81,8 +81,8 @@ describe("conventionIcs", () => {
     expect(lines).toContain("DTSTART;VALUE=DATE:20270101");
     expect(lines).toContain("DTEND;VALUE=DATE:20270102");
     expect(lines).toContain("DTSTART;VALUE=DATE:20270302");
-    expect(lines).toContain("SUMMARY:Préavis — IFT-CONV-2025-003");
-    expect(lines).toContain("SUMMARY:Fin — IFT-CONV-2025-003");
+    expect(lines).toContain("SUMMARY:Préavis de la convention IFT-CONV-2025-003");
+    expect(lines).toContain("SUMMARY:Fin de la convention IFT-CONV-2025-003");
   });
 
   it("donne des UID stables et un DTSTAMP", () => {

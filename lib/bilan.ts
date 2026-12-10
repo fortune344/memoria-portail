@@ -53,7 +53,7 @@ function comparison(f: BilanFacts): string {
 
 /** Texte du bilan, rédigé sans IA à partir des seuls chiffres : titre, synthèse, indicateurs, communautés, fiabilité. */
 export function bilanMarkdown(f: BilanFacts): string {
-  const L: string[] = [`# Bilan d'activité — ${f.scope}`, `*Période : ${f.label}*`, ""];
+  const L: string[] = [`# Bilan d'activité : ${f.scope}`, `*Période : ${f.label}*`, ""];
   if (f.events === 0) {
     L.push(`Aucun événement réalisé ${f.label}. ${comparison(f)}`, "");
   } else {
@@ -78,7 +78,7 @@ export function bilanMarkdown(f: BilanFacts): string {
     "## Communautés les plus actives",
   );
   if (f.top.length === 0) L.push("Aucune communauté active sur la période.");
-  else f.top.forEach((c, i) => L.push(`${i + 1}. ${c.name} — ${fmtNum(c.participants)} participants`));
+  else f.top.forEach((c, i) => L.push(`${i + 1}. ${c.name} : ${fmtNum(c.participants)} participants`));
   L.push(
     "",
     "## Fiabilité des chiffres",
