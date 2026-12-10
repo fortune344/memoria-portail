@@ -38,7 +38,8 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
   const password = String(form.get("password") ?? "");
   const next = safeNext(String(form.get("suite") ?? ""));
   if (!email || !password) return { error: "Renseignez votre e-mail et votre mot de passe.", email };
-  if (await tooManyFailures(email)) {
+  // Les comptes de démonstration (mots de passe affichés sur /connexion) ne sont jamais bloqués.
+  if (!isProtectedDemoAccount(email) && (await tooManyFailures(email))) {
     return { error: "Trop de tentatives échouées sur ce compte. Réessayez dans quelques minutes.", email };
   }
   try {

@@ -70,6 +70,13 @@ describe("première connexion", () => {
     expect((await userRow("yao@exemple.tg")).mustChangePassword).toBe(true);
   });
 
+  // React 19 vide le formulaire après chaque envoi : la saisie doit revenir avec l'erreur pour être réaffichée.
+  it("si l'e-mail existe déjà, la saisie est renvoyée avec l'erreur", async () => {
+    const res = await createUser({}, form({ name: "Yao Bis", email: "yao@exemple.tg", role: "responsable", communityId: "c-ljc" }));
+    expect(res.error).toBe("Un compte existe déjà avec cet e-mail.");
+    expect(res.fields).toEqual({ name: "Yao Bis", email: "yao@exemple.tg", role: "responsable", communityId: "c-ljc" });
+  });
+
   it("un nouveau mot de passe donné par l'admin doit aussi être changé, et ferme les sessions", async () => {
     const yao = await userRow("yao@exemple.tg");
     await db.update(user).set({ mustChangePassword: false }).where(eq(user.id, yao.id));
@@ -167,6 +174,16 @@ describe("connexion et déconnexion", () => {
     const res = await login({}, form({ email: "Cible@exemple.tg", password: "bon" }));
     expect(res.error).toBe("Trop de tentatives échouées sur ce compte. Réessayez dans quelques minutes.");
     expect(signIn).not.toHaveBeenCalled();
+  });
+
+  // Leurs mots de passe sont affichés sur /connexion : les bloquer ne protège rien et saboterait la démo du jury.
+  it("un compte de démonstration n'est jamais bloqué par des échecs répétés", async () => {
+    const recent = new Date(Date.now() - 60_000);
+    await db.insert(auditLog).values(
+      Array.from({ length: 6 }, () => ({ at: recent, action: "auth.failed", entityType: "user", entityId: "admin@memoria.demo" })),
+    );
+    authApi.signInEmail = async () => ({ user: { id: "u-admin", email: "admin@memoria.demo", role: "admin", active: true } });
+    expect(await redirectedTo(login({}, form({ email: "admin@memoria.demo", password: "Admin-IFT-2026" })))).toBe("/espace");
   });
 
   it("les échecs de plus de 10 minutes ne bloquent plus", async () => {

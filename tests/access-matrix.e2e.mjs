@@ -6,15 +6,24 @@
  */
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 
+/**
+ * Connexion par le vrai formulaire de /connexion, envoyé comme sans JavaScript (champs cachés de la Server Action) :
+ * c'est le seul chemin de connexion, avec sa limite d'essais et son journal.
+ */
 async function signIn(email, password) {
-  const res = await fetch(`${BASE}/api/auth/sign-in/email`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: BASE },
-    body: JSON.stringify({ email, password }),
-    redirect: "manual",
-  });
+  const html = await (await fetch(`${BASE}/connexion`)).text();
+  const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
+  const body = new FormData();
+  for (const [input] of form.matchAll(/<input[^>]*type="hidden"[^>]*>/g)) {
+    const name = input.match(/name="([^"]*)"/)?.[1];
+    const value = (input.match(/value="([^"]*)"/)?.[1] ?? "").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    if (name) body.append(name, value);
+  }
+  body.append("email", email);
+  body.append("password", password);
+  const res = await fetch(`${BASE}/connexion`, { method: "POST", body, redirect: "manual", headers: { Origin: BASE } });
   const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  if (!res.ok || !cookie) throw new Error(`Connexion impossible pour ${email} (${res.status})`);
+  if (res.status !== 303 || !cookie) throw new Error(`Connexion impossible pour ${email} (${res.status})`);
   return cookie;
 }
 
@@ -52,6 +61,10 @@ const ROWS = [
   [`/api/presence/${tstEvent}`, "GET", { anonyme: is(401), responsable: is(403, 404), admin: is(200) }],
   ["/api/conventions/fichier/cv-1", "GET", { anonyme: is(401), responsable: is(403, 404) }],
   ["/api/export/evenements", "GET", { anonyme: is(401), responsable: is(200), admin: is(200) }],
+  // Routes HTTP de Better Auth fermées : elles contourneraient la limite d'essais, le journal et la protection de la démo.
+  ["/api/auth/sign-in/email", "POST", { anonyme: is(404) }],
+  ["/api/auth/change-password", "POST", { responsable: is(404) }],
+  ["/api/auth/update-user", "POST", { responsable: is(404) }],
   ["/p/demo-finale-ljc-2026", "GET", { anonyme: is(200) }],
   ["/p/jeton-inconnu", "GET", { anonyme: is(404) }],
 ];

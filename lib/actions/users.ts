@@ -8,7 +8,13 @@ import { user, account, session } from "@/db/schema";
 import { requireAdmin, audit } from "@/lib/authz";
 import { DEMO_PROTECTED, isProtectedDemoAccount } from "@/lib/demo";
 
-export type UserFormState = { error?: string; ok?: string; created?: { email: string; password: string; name?: string } };
+export type UserFormState = {
+  error?: string;
+  ok?: string;
+  created?: { email: string; password: string; name?: string };
+  /** Saisie renvoyée avec une erreur : React 19 vide le formulaire après chaque envoi. */
+  fields?: Record<string, string>;
+};
 
 /** Mot de passe provisoire lisible (sans caractères ambigus). */
 function tempPassword() {
@@ -28,12 +34,13 @@ const Schema = z.object({
 /** Création par l'Institut : mot de passe provisoire, à changer à la première connexion. */
 export async function createUser(_: UserFormState, form: FormData): Promise<UserFormState> {
   const admin = await requireAdmin();
+  const fields = Object.fromEntries(["name", "email", "role", "communityId"].map((k) => [k, String(form.get(k) ?? "")]));
   const parsed = Schema.safeParse(Object.fromEntries(form.entries()));
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
   const d = parsed.data;
-  if (d.role === "responsable" && !d.communityId) return { error: "Un responsable doit être rattaché à une communauté." };
+  if (d.role === "responsable" && !d.communityId) return { error: "Un responsable doit être rattaché à une communauté.", fields };
   const [exists] = await db.select({ id: user.id }).from(user).where(eq(user.email, d.email));
-  if (exists) return { error: "Un compte existe déjà avec cet e-mail." };
+  if (exists) return { error: "Un compte existe déjà avec cet e-mail.", fields };
   const id = crypto.randomUUID();
   const password = tempPassword();
   await db.insert(user).values({

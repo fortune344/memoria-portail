@@ -52,6 +52,7 @@ export function EventForm({
   const dur = event?.endsAt && start ? Math.round(((new Date(event.endsAt).getTime() - start.getTime()) / 3600000) * 2) / 2 : 3;
   const val = (k: string, d: string | number | undefined) => f?.[k] ?? (d != null ? String(d) : "");
   const full = Boolean(event);
+  // Un <select> n'applique defaultValue qu'à son montage : la clé le remonte avec la saisie renvoyée après une erreur.
 
   return (
     <form action={formAction} className="card space-y-4 p-5 sm:p-6">
@@ -62,7 +63,7 @@ export function EventForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="communityId">Communauté *</label>
-          <select id="communityId" name="communityId" defaultValue={val("communityId", event?.communityId ?? defaultCommunityId)} className="field" required>
+          <select key={`c-${val("communityId", event?.communityId ?? defaultCommunityId)}`} id="communityId" name="communityId" defaultValue={val("communityId", event?.communityId ?? defaultCommunityId)} className="field" required>
             {communities.length > 1 && <option value="">Choisir…</option>}
             {communities.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -71,7 +72,7 @@ export function EventForm({
         </div>
         <div>
           <label className="label" htmlFor="type">Format *</label>
-          <select id="type" name="type" defaultValue={val("type", event?.type ?? "atelier")} className="field">
+          <select key={`t-${val("type", event?.type ?? "atelier")}`} id="type" name="type" defaultValue={val("type", event?.type ?? "atelier")} className="field">
             {TYPES.map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
@@ -97,7 +98,7 @@ export function EventForm({
         {full && (
           <div>
             <label className="label" htmlFor="status">Statut</label>
-            <select id="status" name="status" defaultValue={val("status", event?.status)} className="field">
+            <select key={`s-${val("status", event?.status)}`} id="status" name="status" defaultValue={val("status", event?.status)} className="field">
               <option value="planifie">Planifié</option>
               <option value="realise">Réalisé</option>
               <option value="annule">Annulé</option>

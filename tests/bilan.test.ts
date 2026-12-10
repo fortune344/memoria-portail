@@ -28,6 +28,15 @@ describe("extractNumbers", () => {
 });
 
 describe("verifyNumbers", () => {
+  it("une année s'écrit en quatre chiffres collés : « 2 064 » ou « 2 000 » restent des effectifs à vérifier", () => {
+    const r = verifyNumbers("Depuis 2025, 2 064 heures de formation et 2 000 participants (1 999 l'an dernier).", [2046]);
+    expect(r.map((x) => [x.raw, x.ok])).toEqual([
+      ["2025", true],
+      ["2 064", false],
+      ["2 000", false],
+      ["1 999", false],
+    ]);
+  });
   it("tout est juste quand les chiffres sont connus (et 0–10, années admises)", () => {
     expect(verifyNumbers("312 participants dont 58 % de jeunes en 2026", [312, 58]).every((r) => r.ok)).toBe(true);
     expect(verifyNumbers("3 communautés", []).every((r) => r.ok)).toBe(true);

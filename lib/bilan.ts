@@ -134,15 +134,16 @@ export function extractNumbers(text: string): number[] {
   return scan(text).map((h) => h.value);
 }
 
-function isOk(value: number, percent: boolean, known: number[]): boolean {
+function isOk(raw: string, value: number, percent: boolean, known: number[]): boolean {
   if (Number.isInteger(value) && value >= 0 && value <= 10) return true;
-  if (Number.isInteger(value) && value >= 1990 && value <= 2100) return true;
+  // Une année s'écrit en quatre chiffres collés ; « 2 064 » est un effectif, à retrouver dans la base.
+  if (/^(19|20|21)\d{2}$/.test(raw) && value >= 1990 && value <= 2100) return true;
   if (known.includes(value)) return true;
   return percent && known.includes(Math.round(value));
 }
 
 export function verifyNumbers(text: string, known: number[]): { raw: string; value: number; ok: boolean }[] {
-  return scan(text).map((h) => ({ raw: h.raw, value: h.value, ok: isOk(h.value, h.percent, known) }));
+  return scan(text).map((h) => ({ raw: h.raw, value: h.value, ok: isOk(h.raw, h.value, h.percent, known) }));
 }
 
 /**
@@ -163,7 +164,7 @@ export function highlightNumbers(html: string, known: number[]): { html: string;
               let res = "";
               let last = 0;
               for (const h of scan(t)) {
-                const ok = isOk(h.value, h.percent, known);
+                const ok = isOk(h.raw, h.value, h.percent, known);
                 if (!ok) bad++;
                 res += t.slice(last, h.index) + (ok ? `<mark class="num-ok">${h.raw}</mark>` : `<mark class="num-bad" title="à vérifier">${h.raw}</mark>`);
                 last = h.index + h.raw.length;

@@ -54,13 +54,25 @@ export function streamText(opts: {
     });
   }
   const run = provider === "claude" ? claudeStream : geminiStream;
-  return new ReadableStream({
+  let settle!: (mode: AiProvider) => void;
+  const mode = new Promise<AiProvider>((resolve) => (settle = resolve));
+  const stream = new ReadableStream<Uint8Array>({
     async start(ctrl) {
-      const push = (t: string) => ctrl.enqueue(enc.encode(t));
+      let wrote = false;
+      const push = (t: string) => {
+        if (t && !wrote) {
+          wrote = true;
+          settle(provider);
+        }
+        ctrl.enqueue(enc.encode(t));
+      };
       try {
         await run({ system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens, effort: opts.effort }, push);
+        settle(provider);
       } catch (e) {
         console.error(`[ia:${provider}]`, e);
+        // Rien d'écrit par l'IA : tout le texte qui suit est le repli (une promesse ne se résout qu'une fois).
+        settle("repli");
         push(`\n\n_L'IA est momentanément indisponible : ${describeError(e)}._\n\n`);
         push(opts.fallbackText());
       } finally {
@@ -68,14 +80,23 @@ export function streamText(opts: {
       }
     },
   });
+  MODES.set(stream, mode);
+  return stream;
 }
 
-export function textResponse(stream: ReadableStream<Uint8Array>, provider: AiProvider = aiProvider()) {
+/**
+ * Mode réel de chaque flux : le fournisseur s'il a écrit au moins un fragment, « repli » s'il a échoué avant.
+ * textResponse l'attend avant de poser l'en-tête (le flux, lui, est déjà lancé et garde ses fragments).
+ */
+const MODES = new WeakMap<ReadableStream<Uint8Array>, Promise<AiProvider>>();
+
+export async function textResponse(stream: ReadableStream<Uint8Array>, provider: AiProvider = aiProvider()): Promise<Response> {
+  const mode = provider === "repli" ? "repli" : await (MODES.get(stream) ?? provider);
   return new Response(stream, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
-      "X-Memoria-AI": provider,
+      "X-Memoria-AI": mode,
     },
   });
 }

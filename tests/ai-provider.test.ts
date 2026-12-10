@@ -128,10 +128,27 @@ describe("toGeminiSchema", () => {
 describe("textResponse", () => {
   it("pose X-Memoria-AI selon le fournisseur actif", async () => {
     keys({ gemini: "g" });
-    const res = textResponse(new Response("x").body!);
+    const res = await textResponse(new Response("x").body!);
     expect(res.headers.get("X-Memoria-AI")).toBe("gemini");
     expect(res.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
     keys({});
-    expect(textResponse(new Response("x").body!).headers.get("X-Memoria-AI")).toBe("repli");
+    expect((await textResponse(new Response("x").body!)).headers.get("X-Memoria-AI")).toBe("repli");
+  });
+
+  it("nomme le fournisseur quand il a réellement écrit", async () => {
+    keys({ gemini: "g" });
+    geminiStream.mockImplementation(async (_o: unknown, push: (t: string) => void) => push("Bonjour"));
+    const res = await textResponse(streamText(opts()));
+    expect(res.headers.get("X-Memoria-AI")).toBe("gemini");
+    expect(await res.text()).toBe("Bonjour");
+  });
+
+  // Quota atteint ou clé refusée pendant la finale : le texte est celui du repli, il doit être annoncé « sans IA ».
+  it("annonce le repli quand le fournisseur échoue avant d'avoir écrit", async () => {
+    keys({ gemini: "g" });
+    geminiStream.mockRejectedValue(Object.assign(new Error("quota"), { status: 429 }));
+    const res = await textResponse(streamText(opts("REPLI")));
+    expect(res.headers.get("X-Memoria-AI")).toBe("repli");
+    expect(await res.text()).toContain("REPLI");
   });
 });

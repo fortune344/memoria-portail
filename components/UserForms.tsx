@@ -34,6 +34,7 @@ function Secret({ s, title }: { s: NonNullable<UserFormState["created"]>; title:
 export function CreateUserForm({ communities }: { communities: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState(createUser, {});
   const [role, setRole] = useState("responsable");
+  const f = state.error ? (state.fields ?? {}) : {};
   return (
     <div>
       {state.created && <Secret s={state.created} title={`Compte créé pour ${state.created.name ?? state.created.email}`} />}
@@ -42,11 +43,11 @@ export function CreateUserForm({ communities }: { communities: { id: string; nam
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="nu-name">Nom</label>
-            <input id="nu-name" name="name" required className="field" autoComplete="off" />
+            <input id="nu-name" name="name" required defaultValue={f.name} className="field" autoComplete="off" />
           </div>
           <div>
             <label className="label" htmlFor="nu-email">E-mail</label>
-            <input id="nu-email" name="email" type="email" required className="field" autoComplete="off" />
+            <input id="nu-email" name="email" type="email" required defaultValue={f.email} className="field" autoComplete="off" />
           </div>
           <div>
             <label className="label" htmlFor="nu-role">Rôle</label>
@@ -58,7 +59,7 @@ export function CreateUserForm({ communities }: { communities: { id: string; nam
           {role === "responsable" && (
             <div>
               <label className="label" htmlFor="nu-comm">Communauté</label>
-              <select id="nu-comm" name="communityId" required className="field">
+              <select key={`nu-comm-${f.communityId ?? ""}`} id="nu-comm" name="communityId" required defaultValue={f.communityId ?? ""} className="field">
                 <option value="">Choisir…</option>
                 {communities.map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>

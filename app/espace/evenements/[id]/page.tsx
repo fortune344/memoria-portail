@@ -20,6 +20,8 @@ import { EVENT_TYPES, EVENT_STATUS, fmtDateLong, fmtTime, fmtDateTime, pct } fro
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Contrôle d'accès d'abord : hors périmètre, l'onglet ne doit pas révéler le titre (ni l'existence) de l'événement.
+  await requireEventAccess(id);
   await ensureDb();
   const [e] = await db.select({ title: events.title }).from(events).where(eq(events.id, id)).limit(1);
   return { title: e?.title ?? "Événement" };
