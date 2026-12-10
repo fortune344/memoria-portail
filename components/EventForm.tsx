@@ -15,7 +15,7 @@ type Ev = {
   isPublic: boolean;
 };
 
-const VENUES = ["IFT — Salle de conférence", "IFT — Médiathèque", "IFT — Espace numérique", "IFT — Auditorium", "IFT — Jardin"];
+const VENUES = ["Salle de conférence", "Médiathèque", "Espace numérique", "Auditorium", "Jardin"];
 const TYPES: [string, string][] = [
   ["atelier", "Atelier"],
   ["meetup", "Meetup"],

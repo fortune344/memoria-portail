@@ -97,7 +97,7 @@ export default async function JournalPage({
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="kicker">Administration · ajout seul, aucune modification possible</p>
-          <h1 className="serif mt-1 text-[34px] leading-tight sm:text-[40px]">Journal d&apos;audit</h1>
+          <h1 className="display mt-1 text-[34px] leading-tight sm:text-[40px]">Journal d&apos;audit</h1>
           <p className="mt-1 text-[14px] text-ink-2">{total.toLocaleString("fr-FR")} entrées · adresses IP tronquées</p>
         </div>
         <nav aria-label="Filtres rapides" className="flex flex-wrap items-center gap-2">
@@ -145,7 +145,7 @@ export default async function JournalPage({
       </header>
 
       <section className="card" aria-labelledby="surveiller">
-        <h2 id="surveiller" className="serif border-b border-line px-5 py-3 text-[19px]">À surveiller <span className="font-sans text-[13px] tracking-normal text-ink-3">· 7 jours</span></h2>
+        <h2 id="surveiller" className="display border-b border-line px-5 py-3 text-[19px]">À surveiller <span className="font-sans text-[13px] tracking-normal text-ink-3">· 7 jours</span></h2>
         {watch.length === 0 ? (
           <p className="px-5 py-4 text-[14px] text-ink-2">Rien à signaler : ni accès refusé, ni rafale d&apos;échecs, ni export cette semaine.</p>
         ) : (
@@ -186,7 +186,7 @@ export default async function JournalPage({
         </p>
         <div className="card hidden overflow-x-auto md:block">
           <table className="w-full text-left text-[14px]">
-            <thead className="border-b border-line text-[11.5px] uppercase tracking-[.12em] text-ink-3">
+            <thead className="border-b border-line text-[11.5px] text-ink-3">
               <tr>
                 <th className="px-5 py-3 font-semibold">Date</th>
                 <th className="px-3 py-3 font-semibold">Action</th>

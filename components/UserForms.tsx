@@ -9,7 +9,7 @@ function Secret({ s, title }: { s: NonNullable<UserFormState["created"]>; title:
   return (
     <div role="status" className="card mt-3 border-[#c2cfee] p-4 text-left">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="serif text-[16px]">{title}</p>
+        <p className="display text-[16px]">{title}</p>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f1d48a] bg-warn-soft px-2.5 py-0.5 text-[12px] font-semibold text-warn">
           <span aria-hidden className="text-[8px]">■</span> affiché une seule fois
         </span>
@@ -38,7 +38,7 @@ export function CreateUserForm({ communities }: { communities: { id: string; nam
     <div>
       {state.created && <Secret s={state.created} title={`Compte créé pour ${state.created.name ?? state.created.email}`} />}
       <form action={action} className="card mt-3 space-y-3 p-5">
-        <h2 className="serif text-[19px]">Nouveau compte</h2>
+        <h2 className="display text-[19px]">Nouveau compte</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="nu-name">Nom</label>

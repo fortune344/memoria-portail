@@ -62,7 +62,7 @@ export function LoginForm({ suite, cards }: { suite: string; cards: DemoLoginCar
 
       {cards.length > 0 && (
         <div className="mt-7">
-          <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[.12em] text-ink-3">Comptes de test (jury)</p>
+          <p className="mb-2 text-[12.5px] font-medium text-ink-3">Comptes de test pour le jury</p>
           <div className="grid gap-2">
             {cards.map((d) => (
               <button
@@ -74,16 +74,14 @@ export function LoginForm({ suite, cards }: { suite: string; cards: DemoLoginCar
                   if (pwRef.current) pwRef.current.value = d.password;
                   submitRef.current?.focus();
                 }}
-                className="rounded-xl border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-ink"
+                className="rounded-xl border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-ink"
               >
-                <span className="block text-[13.5px] leading-6">
-                  <span className="font-semibold">{d.label}</span>
-                  <span className="text-ink-3"> · </span>
-                  <code className="whitespace-nowrap rounded bg-plane px-1.5 py-0.5 text-[12px]">{d.email}</code>
-                  <span className="text-ink-3"> · </span>
-                  <code className="whitespace-nowrap rounded bg-plane px-1.5 py-0.5 text-[12px]">{d.password}</code>
-                </span>
+                <span className="block text-[14px] font-semibold">{d.label}</span>
                 <span className="block text-[12.5px] text-ink-3">{d.hint}</span>
+                <span className="mt-2 flex flex-wrap gap-1.5 text-[12.5px] text-ink-2">
+                  <span className="whitespace-nowrap rounded-md bg-plane px-2 py-0.5">{d.email}</span>
+                  <span className="whitespace-nowrap rounded-md bg-plane px-2 py-0.5">{d.password}</span>
+                </span>
               </button>
             ))}
           </div>

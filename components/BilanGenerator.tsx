@@ -109,7 +109,7 @@ export function BilanGenerator({
   return (
     <section className="card print-flow overflow-hidden" aria-labelledby="bilan-titre">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3 print:hidden">
-        <h2 id="bilan-titre" className="serif text-[19px] leading-tight">Bilan de la période</h2>
+        <h2 id="bilan-titre" className="display text-[19px] leading-tight">Bilan de la période</h2>
         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${badge.cls}`}>{busy ? "rédaction en cours…" : badge.txt}</span>
       </div>
       <div className="flex flex-col gap-2 border-b border-line px-5 pb-4 sm:flex-row sm:items-center sm:justify-between print:hidden">

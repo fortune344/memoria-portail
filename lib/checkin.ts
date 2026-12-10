@@ -83,14 +83,14 @@ const MESSAGES: Record<Exclude<CheckinView["kind"], "form">, { mark: string; hea
   inconnu: { mark: "?", head: "Ce QR code n'est plus valide.", body: "Il a peut-être été remplacé. Demandez le QR à jour à l'organisateur." },
 };
 
-const CSS = `*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f5f0;color:#15150f}
-main{max-width:460px;margin:0 auto;padding:22px 18px 28px}.k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8c8c82;margin:0 0 6px}
-h1{font:400 28px/1.12 Georgia,"Times New Roman",serif;margin:0 0 6px}p{margin:0 0 14px;color:#5a5a52}fieldset{border:0;margin:18px 0 0;padding:0}
-legend{font-weight:700;margin-bottom:8px;padding:0}label{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 0 8px;padding:0 14px;border:1.5px solid #d3cfc6;border-radius:12px;background:#fff;font-size:17px}
-label:has(input:checked){border-color:#15150f;background:#15150f;color:#fff}input{width:20px;height:20px;accent-color:#15150f;margin:0}
-button{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:12px;background:#1d3f8f;color:#fff;font:700 18px system-ui,sans-serif}
+const CSS = `*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#0f1115}
+main{max-width:460px;margin:0 auto;padding:22px 18px 28px}.k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b7180;margin:0 0 6px}
+h1{font:700 28px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.03em;margin:0 0 6px}p{margin:0 0 14px;color:#4a505c}fieldset{border:0;margin:18px 0 0;padding:0}
+legend{font-weight:700;margin-bottom:8px;padding:0}label{display:flex;align-items:center;gap:12px;min-height:54px;margin:0 0 8px;padding:0 14px;border:1.5px solid #cfd4dc;border-radius:12px;background:#fff;font-size:17px}
+label:has(input:checked){border-color:#0f1115;background:#0f1115;color:#fff}input{width:20px;height:20px;accent-color:#0f1115;margin:0}
+button{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:12px;background:#0f1115;color:#fff;font:700 18px system-ui,sans-serif}
 .e{background:#fbe9e7;color:#b3261e;border-radius:10px;padding:10px 12px;font-weight:600}.m{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e3f1e7;color:#1b7f3b;font-size:26px;margin:14px 0 16px}
-.b{display:block;margin-top:22px;padding:12px 14px;border-radius:10px;background:#efece5;color:#5a5a52;font-size:14px;text-decoration:none}.b b{color:#15150f}`;
+.b{display:block;margin-top:22px;padding:12px 14px;border-radius:10px;background:#eef0f3;color:#4a505c;font-size:14px;text-decoration:none}.b b{color:#0f1115}`;
 
 function shell(title: string, body: string): string {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} · Présence</title><style>${CSS}</style></head><body><main>${body}<a class="b" href="/confidentialite#presence"><b>Données anonymes</b> — aucun nom, aucune adresse IP. En savoir plus</a></main></body></html>`;
@@ -113,6 +113,6 @@ export function checkinPage(view: CheckinView): string {
   const ok = view.kind === "merci" || view.kind === "deja";
   return shell(
     view.title ?? "Mémoria",
-    `<p class="k">Présence · Mémoria</p>${view.title ? `<h1>${esc(view.title)}</h1>` : ""}<div class="m"${ok ? "" : ' style="background:#efece5;color:#5a5a52"'} aria-hidden="true">${m.mark}</div><p style="color:#15150f;font-size:19px;font-weight:600">${m.head}</p><p>${m.body}</p>`,
+    `<p class="k">Présence · Mémoria</p>${view.title ? `<h1>${esc(view.title)}</h1>` : ""}<div class="m"${ok ? "" : ' style="background:#eef0f3;color:#4a505c"'} aria-hidden="true">${m.mark}</div><p style="color:#0f1115;font-size:19px;font-weight:600">${m.head}</p><p>${m.body}</p>`,
   );
 }

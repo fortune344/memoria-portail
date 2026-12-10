@@ -6,7 +6,7 @@ import { EVENT_TYPES } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Vitrine 3D — Mémoria",
+  title: "Vitrine 3D",
   description: "Les événements publics des communautés tech de Lomé à l'Institut français du Togo, en affiches et en lumière.",
 };
 

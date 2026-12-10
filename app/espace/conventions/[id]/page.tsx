@@ -37,7 +37,7 @@ export default async function ConventionPage({ params }: { params: Promise<{ id:
               <Badge>{c.reference}</Badge>
               {c.aiExtracted && <Badge tone="info">✦ saisie assistée par IA</Badge>}
             </div>
-            <h1 className="serif text-[28px] leading-tight">{c.title}</h1>
+            <h1 className="display text-[28px] leading-tight">{c.title}</h1>
             <p className="mt-1 text-[15px] text-ink-2">
               avec <Link href={`/espace/communautes/${c.communityId}`} className="font-medium text-ink hover:underline">{c.communityName}</Link>
             </p>

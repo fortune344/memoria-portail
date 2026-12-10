@@ -29,7 +29,7 @@ export default async function CommunautesPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: c.color }} />
-                <p className="serif truncate text-[20px] leading-tight group-hover:underline">{c.name}</p>
+                <p className="display truncate text-[20px] leading-tight group-hover:underline">{c.name}</p>
               </div>
               <Badge tone={c.status === "active" ? "good" : c.status === "en_veille" ? "warn" : "neutral"}>{COMMUNITY_STATUS[c.status]}</Badge>
             </div>
@@ -37,7 +37,7 @@ export default async function CommunautesPage() {
             <p className="mt-2 mb-4 line-clamp-2 text-[14px] text-ink-2">{c.description}</p>
             <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
               <p className="text-[13px] text-ink-2">
-                <span className="serif text-[22px] text-ink">{c.eventsCount}</span> événement{c.eventsCount > 1 ? "s" : ""}
+                <span className="display text-[22px] text-ink">{c.eventsCount}</span> événement{c.eventsCount > 1 ? "s" : ""}
                 <span className="text-ink-3"> · {fmtNum(c.participants)} participants</span>
               </p>
               <p className="text-right text-[12px] text-ink-3">

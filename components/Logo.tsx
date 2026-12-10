@@ -11,7 +11,7 @@ const NODES = [
   { x: 54, y: 9, c: "#f2a600" },
 ];
 
-export function LogoMark({ size = 30, color = "#15150f" }: { size?: number; color?: string }) {
+export function LogoMark({ size = 30, color = "#0f1115" }: { size?: number; color?: string }) {
   const small = size < 24;
   const nodes = small ? NODES.filter((_, i) => i % 2 === 0) : NODES;
   const r = small ? 5 : 3.2;
@@ -35,14 +35,10 @@ export function LogoMark({ size = 30, color = "#15150f" }: { size?: number; colo
 export function Logo({ sub = true, inverted = false }: { sub?: boolean; inverted?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <LogoMark size={22} color={inverted ? "#ffffff" : "#15150f"} />
+      <LogoMark size={20} color={inverted ? "#ffffff" : "#0f1115"} />
       <span className="leading-none">
-        <span className={`serif block text-[22px] leading-none ${inverted ? "text-white" : "text-ink"}`}>Mémoria</span>
-        {sub && (
-          <span className={`mt-1 block text-[10.5px] font-semibold uppercase tracking-[.12em] ${inverted ? "text-white/60" : "text-ink-3"}`}>
-            Communautés · IFT
-          </span>
-        )}
+        <span className={`display block text-[19px] leading-none tracking-[-0.04em] ${inverted ? "text-white" : "text-ink"}`}>Mémoria</span>
+        {sub && <span className={`mt-1 block text-[11.5px] font-medium ${inverted ? "text-white/60" : "text-ink-3"}`}>Institut français du Togo</span>}
       </span>
     </span>
   );

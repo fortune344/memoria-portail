@@ -208,8 +208,8 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
       {phase === "gate" && (
         <div className="absolute inset-0 z-30 flex items-center justify-center p-6">
           <div className="max-w-xl text-center">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[.16em] text-white/45">Vitrine publique · Institut français du Togo</p>
-            <h1 className="serif mt-3 text-[44px] leading-[1.04] sm:text-[64px]">
+            <p className="text-[12.5px] font-medium text-white/45">Vitrine publique · Institut français du Togo</p>
+            <h1 className="display mt-3 text-[44px] leading-[1.04] sm:text-[64px]">
               {nf(totals.people)} personnes, {totals.done} événements.
             </h1>
             <p className="mt-4 text-[16px] leading-relaxed text-white/65">
@@ -242,7 +242,7 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
           {/* Légende du mode foule */}
           {mode === "foule" && (
             <div key={layout} className="rise pointer-events-none absolute left-4 top-16 z-10 max-w-md sm:left-8 sm:top-20">
-              <h2 className="serif whitespace-nowrap text-[44px] leading-none sm:text-[76px]">{caption[0]}</h2>
+              <h2 className="display whitespace-nowrap text-[44px] leading-none sm:text-[76px]">{caption[0]}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-white/70 sm:text-[17px]">{caption[1]}</p>
             </div>
           )}
@@ -250,7 +250,7 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
           {/* HUD du mode spirale */}
           {mode === "spirale" && current && !focusEvent && (
             <div className="pointer-events-none absolute left-4 top-16 z-10 max-w-[70%] sm:left-8 sm:top-20">
-              <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-white/45">{current.monthLabel}</p>
+              <p className="text-[13px] font-medium text-white/45">{current.monthLabel}</p>
               <p className="mt-1 text-[15px] font-semibold leading-snug text-white/90 sm:text-[17px]">{current.title}</p>
               <p className="text-[13px] text-white/55">
                 {current.communityName} · {current.upcoming ? "à venir" : `${nf(current.participants)} participants`}
@@ -356,7 +356,7 @@ function Panel({ e, onClose, onStep }: { e: VEvent; onClose: () => void; onStep:
       <div className="h-1.5 rounded-t-2xl" style={{ background: e.color }} />
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/55">
+          <p className="text-[13px] font-medium text-white/55">
             {e.type} · {e.dateLabel}
           </p>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Fermer" className="-m-1 rounded-lg p-1 text-white/60 hover:bg-white/10 hover:text-white">
@@ -441,7 +441,7 @@ function LightVersion({ events, totals, note, onRetry }: { events: VEvent[]; tot
       </header>
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         {note && <p className="mb-4 rounded-xl bg-white/[.06] px-4 py-3 text-[14px] text-white/75">{note}</p>}
-        <h1 className="serif mt-4 text-[36px] leading-tight sm:text-[48px]">Les affiches de l&apos;Institut</h1>
+        <h1 className="display mt-4 text-[36px] leading-tight sm:text-[48px]">Les affiches de l&apos;Institut</h1>
         <p className="mt-2 text-[15px] text-white/60">
           {nf(totals.people)} personnes · {totals.done} événements publics · {pct(totals.youth, totals.people)} % de jeunes de 15 à 35 ans
         </p>

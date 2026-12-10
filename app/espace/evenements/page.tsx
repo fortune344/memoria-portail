@@ -162,7 +162,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   id={`m-${g.month}`}
                   className="sticky top-[57px] z-10 -mx-1 mb-1 flex items-baseline justify-between gap-3 border-b border-line bg-plane/95 px-1 pt-2 pb-2 backdrop-blur lg:top-0"
                 >
-                  <span className="serif text-[21px] capitalize leading-none">{g.label}</span>
+                  <span className="display text-[21px] capitalize leading-none">{g.label}</span>
                   <span className="text-[12.5px] text-ink-3">
                     {g.rows.length} événement{g.rows.length > 1 ? "s" : ""}
                     {done.length > 0 && ` · ${fmtNum(done.reduce((a, e) => a + e.retained.total, 0))} participants`}
@@ -177,8 +177,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                       <li key={e.id}>
                         <Link href={`/espace/evenements/${e.id}`} className="grid grid-cols-[38px_4px_1fr_auto] items-center gap-3 rounded-lg px-1 py-3 hover:bg-white sm:gap-4 sm:px-2">
                           <span className="text-center leading-none">
-                            <span className="serif tnum block text-[22px]">{d.getUTCDate()}</span>
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+                            <span className="display tnum block text-[22px]">{d.getUTCDate()}</span>
+                            <span className="text-[12.5px] font-medium text-ink-3">
                               {new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" }).format(d).replace(".", "")}
                             </span>
                           </span>
@@ -187,7 +187,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                             <span className="block text-[15px] font-semibold leading-snug sm:truncate">{e.title}</span>
                             <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-ink-2">
                               <span className="truncate">
-                                {e.communityName} · {EVENT_TYPES[e.type]} · {e.venue.replace("IFT — ", "")} · {fmtTime(d)}
+                                {e.communityName} · {EVENT_TYPES[e.type]} · {e.venue} · {fmtTime(d)}
                               </span>
                               {noReport && <Badge tone="warn">compte rendu manquant</Badge>}
                               {late && <Badge tone="warn">à clôturer</Badge>}
@@ -195,7 +195,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                           </span>
                           {e.status === "realise" ? (
                             <span className="text-right">
-                              <span className="serif tnum block text-[22px] leading-none">{e.retained.total}</span>
+                              <span className="display tnum block text-[22px] leading-none">{e.retained.total}</span>
                               <span className={`mt-1 block text-[11px] ${e.retained.source === "mesure" ? "font-semibold text-good" : "text-ink-3"}`}>
                                 {e.retained.source === "mesure" ? "● mesuré QR" : "déclaré"}
                               </span>

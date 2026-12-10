@@ -48,7 +48,7 @@ export function LiveCount({ eventId, initialCount, initialState, size = "xl" }: 
   const big = size === "xl";
   return (
     <div aria-live="polite" aria-atomic="true">
-      <p className={`serif tnum leading-none transition-transform duration-300 ${bump ? "scale-110" : ""} ${big ? "text-[clamp(64px,11vw,148px)]" : "text-[44px]"}`}>{count}</p>
+      <p className={`display tnum leading-none transition-transform duration-300 ${bump ? "scale-110" : ""} ${big ? "text-[clamp(64px,11vw,148px)]" : "text-[44px]"}`}>{count}</p>
       <p className={`mt-1 font-semibold ${big ? "text-[clamp(16px,1.6vw,22px)]" : "text-[14px]"}`}>
         présence{count > 1 ? "s" : ""} comptée{count > 1 ? "s" : ""}
       </p>

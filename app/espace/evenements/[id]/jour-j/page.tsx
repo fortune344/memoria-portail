@@ -10,7 +10,7 @@ import { LiveCount } from "@/components/LiveCount";
 import { LogoMark } from "@/components/Logo";
 import { fmtTime } from "@/lib/format";
 
-export const metadata = { title: "Jour J — présence" };
+export const metadata = { title: "Jour J, présence" };
 
 /** Écran à projeter pendant l'événement : QR en grand, adresse lisible, compteur en direct. */
 export default async function JourJ({ params }: { params: Promise<{ id: string }> }) {
@@ -44,7 +44,7 @@ export default async function JourJ({ params }: { params: Promise<{ id: string }
               <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: e.communityColor }} aria-hidden />
               {e.communityName} · {fmtTime(start)} · {e.venue}
             </p>
-            <h1 className="serif text-[clamp(34px,4.6vw,68px)] leading-[1.04]">{e.title}</h1>
+            <h1 className="display text-[clamp(34px,4.6vw,68px)] leading-[1.04]">{e.title}</h1>
             <p className="mt-5 text-[clamp(18px,2vw,28px)] font-semibold">Scannez pour signaler votre présence.</p>
             <p className="mt-1 text-[clamp(15px,1.4vw,20px)] text-ink-2">Anonyme · 10 secondes · ni nom, ni adresse IP</p>
             {url && (
@@ -68,7 +68,7 @@ export default async function JourJ({ params }: { params: Promise<{ id: string }
               />
             ) : (
               <div className="card max-w-sm p-6 text-center">
-                <p className="serif text-[22px]">Pas encore de QR</p>
+                <p className="display text-[22px]">Pas encore de QR</p>
                 <p className="mt-1 text-[14px] text-ink-2">Ouvrez la présence : le QR est créé à ce moment-là.</p>
               </div>
             )}

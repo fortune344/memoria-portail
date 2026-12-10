@@ -118,7 +118,7 @@ export default async function ConventionsPage() {
           )}
 
           <Card>
-            <CardTitle aside={`${from.slice(0, 4)} → ${Number(to.slice(0, 4)) - 1} · hachures = préavis`}>Frise des échéances</CardTitle>
+            <CardTitle aside={`${from.slice(0, 4)}–${Number(to.slice(0, 4)) - 1}, hachures : préavis`}>Frise des échéances</CardTitle>
             <div className="px-5 pb-5">
               <ConventionTimeline
                 from={from}
@@ -132,7 +132,7 @@ export default async function ConventionsPage() {
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-[14px]">
-                <thead className="border-b border-line text-[11.5px] uppercase tracking-[.12em] text-ink-3">
+                <thead className="border-b border-line text-[11.5px] text-ink-3">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Référence</th>
                     <th className="px-3 py-3 font-semibold">Communauté</th>

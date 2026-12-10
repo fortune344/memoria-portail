@@ -2,35 +2,44 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { DemoBanner } from "@/components/ui";
 
+const NAV = [
+  { href: "/#agenda", label: "Agenda", desktopOnly: true },
+  { href: "/#communautes", label: "Communautés" },
+  { href: "/vitrine", label: "Vitrine 3D" },
+];
+
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-plane">
       <DemoBanner />
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-3 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
-          <Link href="/" aria-label="Mémoria, accueil" className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <Link href="/" aria-label="Mémoria, accueil" className="shrink-0">
             <Logo sub={false} />
-            <span className="hidden text-[13px] text-ink-3 lg:inline">Institut français du Togo</span>
           </Link>
-          <nav aria-label="Portail public" className="hidden items-center gap-1 text-[14px] md:flex">
-            <Link href="/#communautes" className="rounded-lg px-3 py-2 text-ink-2 hover:text-ink">Communautés</Link>
-            <Link href="/#agenda" className="rounded-lg px-3 py-2 text-ink-2 hover:text-ink">Agenda</Link>
-            <Link href="/vitrine" className="rounded-lg px-3 py-2 text-ink-2 hover:text-ink">Vitrine 3D</Link>
+          <nav aria-label="Portail public" className="-mx-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-[14px] font-medium">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className={`${"desktopOnly" in n ? "hidden sm:block" : ""} shrink-0 rounded-full px-2 py-1.5 text-ink-2 sm:px-3 transition-colors hover:bg-plane hover:text-ink`}>
+                {n.label}
+              </Link>
+            ))}
           </nav>
-          <div className="flex items-center justify-end gap-1">
-            <Link href="/vitrine" className="rounded-lg px-3 py-2 text-[14px] text-ink-2 hover:text-ink md:hidden">Vitrine 3D</Link>
-            <Link href="/connexion" className="btn-ghost btn-sm">Espace de gestion</Link>
-          </div>
+          <Link href="/connexion" className="btn-primary btn-sm hidden shrink-0 rounded-full sm:inline-flex">
+            Espace de gestion
+          </Link>
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-[13px] text-ink-2 sm:flex-row sm:justify-between sm:px-6">
-          <p>Mémoria — portail des communautés partenaires de l&apos;Institut français du Togo · prototype Hackathon IFT 2026</p>
-          <p className="flex gap-4">
+      <footer className="border-t border-line bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-[13px] text-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-3">
+            <Logo sub={false} />
+            <span className="text-ink-3">Portail des communautés partenaires de l&apos;Institut français du Togo</span>
+          </div>
+          <nav aria-label="Liens secondaires" className="flex gap-5">
             <Link href="/confidentialite" className="hover:text-ink">Données personnelles</Link>
-            <Link href="/connexion" className="hover:text-ink">Connexion</Link>
-          </p>
+            <Link href="/connexion" className="hover:text-ink">Espace de gestion</Link>
+          </nav>
         </div>
       </footer>
     </div>

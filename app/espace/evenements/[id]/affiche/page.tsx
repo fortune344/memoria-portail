@@ -39,7 +39,7 @@ export default async function Affiche({ params }: { params: Promise<{ id: string
 
       {!svg ? (
         <div className="card mx-auto max-w-md p-6 text-center">
-          <p className="serif text-[22px]">Pas encore de QR pour cet événement</p>
+          <p className="display text-[22px]">Pas encore de QR pour cet événement</p>
           <p className="mt-1 text-[14px] text-ink-2">Créez-le maintenant : l&apos;affiche peut être imprimée à l&apos;avance, la présence ne s&apos;ouvrira qu&apos;au moment prévu.</p>
           <form action={regenerateCheckinToken} className="mt-4">
             <input type="hidden" name="id" value={e.id} />
@@ -55,7 +55,7 @@ export default async function Affiche({ params }: { params: Promise<{ id: string
             <span className="inline-block h-2.5 w-2.5 rounded-full print:[print-color-adjust:exact]" style={{ background: e.communityColor }} aria-hidden />
             {e.communityName}
           </p>
-          <h1 className="serif mt-3 text-[clamp(26px,5vw,40px)] leading-[1.08] print:text-[30pt]">{e.title}</h1>
+          <h1 className="display mt-3 text-[clamp(26px,5vw,40px)] leading-[1.08] print:text-[30pt]">{e.title}</h1>
           <p className="mt-2 text-[15px] text-ink-2 print:text-[12pt]">
             {fmtDateLong(start)} · {fmtTime(start)}
             {end ? ` – ${fmtTime(end)}` : ""} · {e.venue}

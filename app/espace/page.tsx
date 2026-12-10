@@ -66,7 +66,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           <p className="kicker">
             {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lome" }).format(now)}
           </p>
-          <h1 className="serif mt-1 text-[34px] leading-none sm:text-[40px]">Bonjour, {firstName}.</h1>
+          <h1 className="display mt-1 text-[34px] leading-none sm:text-[40px]">Bonjour, {firstName}.</h1>
           <p className="mt-2 text-[15px] text-ink-2">
             {subtitle}
             {!isAdmin && community && <span className="text-ink-3"> · {community.name}</span>}
@@ -115,7 +115,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         </Card>
 
         <Card>
-          <CardTitle aside={<Link href="/espace/evenements?statut=planifie" className="hover:text-ink">Tout l&apos;agenda →</Link>}>Agenda</CardTitle>
+          <CardTitle aside={<Link href="/espace/evenements?statut=planifie" className="hover:text-ink">Tout l&apos;agenda</Link>}>Agenda</CardTitle>
           {upcoming.length === 0 ? (
             <p className="px-5 pb-5 text-[14px] text-ink-2">Aucun événement planifié.</p>
           ) : (
@@ -126,8 +126,8 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                   <li key={e.id}>
                     <Link href={`/espace/evenements/${e.id}`} className="grid grid-cols-[40px_4px_1fr] items-center gap-3 px-5 py-2.5 hover:bg-plane">
                       <span className="text-center leading-none">
-                        <span className="serif block text-[24px]">{d.getUTCDate()}</span>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+                        <span className="display block text-[24px]">{d.getUTCDate()}</span>
+                        <span className="text-[12.5px] font-medium text-ink-3">
                           {new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" }).format(d).replace(".", "")}
                         </span>
                       </span>
@@ -135,7 +135,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                       <span className="min-w-0">
                         <span className="block truncate text-[14px] font-semibold">{e.title}</span>
                         <span className="block truncate text-[12.5px] text-ink-2">
-                          {e.communityAcronym ?? e.communityName} · {e.venue.replace("IFT — ", "")} · {d.toISOString().slice(11, 16)}
+                          {e.communityAcronym ?? e.communityName} · {e.venue} · {d.toISOString().slice(11, 16)}
                         </span>
                       </span>
                     </Link>
@@ -175,7 +175,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       </section>
 
       <Card>
-        <CardTitle aside={<Link href="/espace/impact" className="hover:text-ink">Impact &amp; bilans →</Link>}>Le fil de mémoire</CardTitle>
+        <CardTitle aside={<Link href="/espace/impact" className="hover:text-ink">Impact &amp; bilans</Link>}>Le fil de mémoire</CardTitle>
         <p className="px-5 pb-2 text-[13px] text-ink-2 sm:hidden">Faites glisser pour parcourir les 12 derniers mois.</p>
         <div className="overflow-x-auto px-3 pb-4 sm:px-5">
           <div className="min-w-[680px] sm:min-w-0">

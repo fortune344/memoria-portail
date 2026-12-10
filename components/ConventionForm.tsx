@@ -121,7 +121,7 @@ export function ConventionForm({
         <section className="card overflow-hidden">
           <div className="grid gap-0 md:grid-cols-[1fr_1.1fr]">
             <div className="flex flex-col justify-center gap-3 bg-ink p-6 text-white">
-              <p className="text-[12px] font-semibold uppercase tracking-[.14em] text-white/50">✦ Lecture assistée par IA</p>
+              <p className="text-[13px] font-medium text-white/50">Lecture assistée par IA</p>
               <p className="text-[20px] font-semibold leading-snug">Photographiez la convention papier : les champs et les échéances se remplissent seuls.</p>
               <p className="text-[13px] text-white/60">Vous vérifiez chaque champ avant d&apos;enregistrer. Le scan est conservé dans le registre, visible des seuls admins.</p>
             </div>

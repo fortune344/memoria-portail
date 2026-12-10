@@ -61,10 +61,10 @@ export default async function EventPage({
             <Badge tone={TONE[e.status as keyof typeof TONE] ?? "neutral"}>{EVENT_STATUS[e.status]}</Badge>
             {!e.isPublic && <Badge>Non public</Badge>}
           </p>
-          <h1 className="serif text-[30px] leading-[1.08] sm:text-[36px]">{e.title}</h1>
+          <h1 className="display text-[30px] leading-[1.08] sm:text-[36px]">{e.title}</h1>
           <p className="mt-1.5 text-[14.5px] text-ink-2">
             {fmtDateLong(start)} · {fmtTime(start)}
-            {end && ` → ${fmtTime(end)}`} · {e.venue}
+            {end && `–${fmtTime(end)}`} · {e.venue}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -90,12 +90,12 @@ export default async function EventPage({
       {tab === "avant" && (
         <div className="grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
           <Card>
-            <CardTitle aside={<Link href={`${base}/modifier`} className="hover:text-ink">Modifier →</Link>}>Informations</CardTitle>
+            <CardTitle aside={<Link href={`${base}/modifier`} className="hover:text-ink">Modifier</Link>}>Informations</CardTitle>
             <dl className="grid gap-x-6 gap-y-4 px-5 pb-5 sm:grid-cols-2">
               <Info label="Format">{EVENT_TYPES[e.type]}</Info>
               <Info label="Statut">{EVENT_STATUS[e.status]}</Info>
               <Info label="Date">{fmtDateLong(start)}</Info>
-              <Info label="Horaires">{fmtTime(start)}{end ? ` → ${fmtTime(end)}` : ""}</Info>
+              <Info label="Horaires">{fmtTime(start)}{end ? `–${fmtTime(end)}` : ""}</Info>
               <Info label="Lieu">{e.venue}</Info>
               <Info label="Visibilité">{e.isPublic ? "Affiché sur le portail public" : "Interne (non publié)"}</Info>
               <div className="sm:col-span-2">
@@ -340,7 +340,7 @@ function CountTile({ label, value, sub }: { label: string; value: number; sub: R
   return (
     <div className="card px-4 py-3.5">
       <p className="text-[13px] text-ink-2">{label}</p>
-      <p className="serif tnum my-1 text-[34px] leading-none">{value}</p>
+      <p className="display tnum my-1 text-[34px] leading-none">{value}</p>
       <div className="text-[12px] text-ink-3">{sub}</div>
     </div>
   );

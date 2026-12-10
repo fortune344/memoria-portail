@@ -210,7 +210,7 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
           <Card>
             <CardTitle>Par format</CardTitle>
             <table className="w-full text-[14px]">
-              <thead className="border-y border-line bg-plane text-[12px] uppercase tracking-wider text-ink-3">
+              <thead className="border-y border-line bg-plane text-[12px] text-ink-3">
                 <tr>
                   <th className="px-5 py-2 text-left font-semibold">Format</th>
                   <th className="px-3 py-2 text-right font-semibold">Événements</th>

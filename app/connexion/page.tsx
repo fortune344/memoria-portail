@@ -41,7 +41,7 @@ export default async function ConnexionPage({
           <Link href="/" aria-label="Mémoria, accueil public">
             <Logo sub={false} />
           </Link>
-          <h1 className="serif mt-3 text-[38px] leading-[1.1]">Espace de gestion</h1>
+          <h1 className="display mt-3 text-[38px] leading-[1.1]">Espace de gestion</h1>
           <p className="mt-2 mb-6 text-[14.5px] leading-relaxed text-ink-2">
             Réservé à l&apos;équipe de l&apos;Institut et aux responsables des communautés partenaires.
           </p>
@@ -56,15 +56,15 @@ export default async function ConnexionPage({
             </p>
           )}
           <LoginForm suite={next === "/espace" ? "" : next} cards={cards} />
-          <p className="mt-6 text-[12px] text-ink-3">
-            <Link href="/confidentialite" className="underline underline-offset-2">Données personnelles</Link> ·{" "}
+          <p className="mt-6 flex gap-4 text-[12.5px] text-ink-3">
+            <Link href="/confidentialite" className="underline underline-offset-2">Données personnelles</Link>
             <Link href="/" className="underline underline-offset-2">Portail public</Link>
           </p>
         </div>
       </div>
 
       <div className="relative hidden overflow-hidden bg-ink lg:block" aria-hidden="true">
-        <div className="absolute inset-x-[6%] top-[10%] bottom-[30%]">
+        <div className="absolute inset-x-[6%] top-[8%] bottom-[44%]">
           {LINES.map((l, i) => (
             <span
               key={i}
@@ -76,7 +76,7 @@ export default async function ConnexionPage({
           ))}
         </div>
         <div className="absolute inset-x-0 bottom-0 p-12 text-white">
-          <p className="serif max-w-sm text-[40px] leading-[1.08]">Chaque atelier, chaque convention, chaque jeune compté.</p>
+          <p className="display max-w-md text-[36px] leading-[1.05]">Chaque atelier, chaque convention, chaque jeune compté.</p>
           <p className="mt-4 max-w-md text-[14px] text-white/60">
             La mémoire des communautés tech de Lomé, réunie par l&apos;Institut français du Togo.
           </p>

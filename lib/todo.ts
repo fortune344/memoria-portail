@@ -72,7 +72,7 @@ export function conventionTodos(convs: Conv[], now: Date): TodoItem[] {
       out.push({
         kind: "convention_expiree",
         urgency: URGENCY.convention_expiree,
-        title: `${c.communityName} — convention ${c.reference}`,
+        title: `${c.communityName}, convention ${c.reference}`,
         reason: `Expirée depuis ${-c.daysLeft} jour${-c.daysLeft > 1 ? "s" : ""} (fin le ${frDate(c.endsOn)}) : renouveler ou clore.`,
         since: c.endsOn,
         href: `/espace/conventions/${c.id}`,
@@ -83,7 +83,7 @@ export function conventionTodos(convs: Conv[], now: Date): TodoItem[] {
       out.push({
         kind: "preavis",
         urgency: URGENCY.preavis,
-        title: `${c.communityName} — convention ${c.reference}`,
+        title: `${c.communityName}, convention ${c.reference}`,
         reason: late
           ? `Date limite de préavis dépassée (${frDate(c.deadline)}) ; fin le ${frDate(c.endsOn)}.`
           : `Préavis à donner avant le ${frDate(c.deadline)} ; fin dans ${c.daysLeft} jours.`,
@@ -111,7 +111,7 @@ export function retentionTodos(refs: Ref[], now: Date): TodoItem[] {
     .map((r) => ({
       kind: "conservation" as const,
       urgency: URGENCY.conservation,
-      title: `${r.fullName} — ${r.communityName}`,
+      title: `${r.fullName} (${r.communityName})`,
       reason: `Durée de conservation des coordonnées jusqu'au ${frDate(r.retentionUntil)} : renouveler le consentement ou effacer.`,
       since: r.retentionUntil,
       href: `/espace/communautes/${r.communityId}#referents`,

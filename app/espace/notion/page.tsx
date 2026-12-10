@@ -173,7 +173,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-line px-4 py-3">
       <dt className="text-[12.5px] text-ink-3">{label}</dt>
-      <dd className="serif mt-0.5 text-[22px] leading-tight text-ink">{value}</dd>
+      <dd className="display mt-0.5 text-[22px] leading-tight text-ink">{value}</dd>
     </div>
   );
 }

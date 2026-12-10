@@ -7,7 +7,7 @@ export function Pagination({ page, pages, hrefFor }: { page: number; pages: numb
     <nav className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pages">
       {page > 1 && (
         <Link href={hrefFor(page - 1)} className="btn-ghost btn-sm">
-          ← Précédente
+          Précédente
         </Link>
       )}
       {nums.map((p, i) => (
@@ -26,7 +26,7 @@ export function Pagination({ page, pages, hrefFor }: { page: number; pages: numb
       ))}
       {page < pages && (
         <Link href={hrefFor(page + 1)} className="btn-ghost btn-sm">
-          Suivante →
+          Suivante
         </Link>
       )}
     </nav>

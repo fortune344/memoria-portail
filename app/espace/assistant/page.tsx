@@ -16,7 +16,7 @@ export default async function AssistantPage() {
       <div className="rise mx-auto max-w-3xl">
         <PageHeader kicker="✦ IA" title="Assistant de l'archive" />
         <section className="card px-5 py-6">
-          <p className="serif text-[21px] leading-snug">L&apos;assistant n&apos;est pas configuré sur cette instance. Les bilans et exports fonctionnent sans lui.</p>
+          <p className="display text-[21px] leading-snug">L&apos;assistant n&apos;est pas configuré sur cette instance. Les bilans et exports fonctionnent sans lui.</p>
           <p className="mt-2 text-[14px] text-ink-2">
             Tous les chiffres de Mémoria sont calculés sans IA. Pour activer l&apos;assistant, l&apos;Institut ajoute une clé d&apos;IA (Gemini, gratuite, ou Claude) à la configuration du serveur.
           </p>

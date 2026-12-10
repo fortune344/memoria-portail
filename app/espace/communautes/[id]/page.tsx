@@ -57,7 +57,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
             <span aria-hidden>·</span>
             {c.isPublic ? "publique" : "non publiée"}
           </p>
-          <h1 className="serif mt-1 text-[34px] leading-tight sm:text-[40px]">{c.name}</h1>
+          <h1 className="display mt-1 text-[34px] leading-tight sm:text-[40px]">{c.name}</h1>
           {c.description && <p className="mt-1 max-w-3xl text-[15px] leading-relaxed text-ink-2">{c.description}</p>}
           {(c.website || c.contactEmail) && (
             <p className="mt-1 text-[13px] text-ink-3">
@@ -82,23 +82,23 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
             <p className="text-[13px] text-ink-2">Convention</p>
             {conv && convLine ? (
               <>
-                <p className="serif mt-1 truncate text-[22px] leading-tight">{conv.reference}</p>
+                <p className="display mt-1 truncate text-[22px] leading-tight">{conv.reference}</p>
                 <p className="mt-1.5"><Badge tone={convLine.tone} wrap>{convLine.text}</Badge></p>
               </>
             ) : (
-              <p className="mt-1 text-[14px] text-ink-2">Aucune convention · en créer une →</p>
+              <p className="mt-1 text-[14px] text-ink-2">Aucune convention. En créer une</p>
             )}
           </Link>
         ) : (
           <div className="card px-4 py-3.5">
             <p className="text-[13px] text-ink-2">Événements réalisés</p>
-            <p className="serif mt-1 text-[32px] leading-none">{fmtNum(all.eventsDone)}</p>
+            <p className="display mt-1 text-[32px] leading-none">{fmtNum(all.eventsDone)}</p>
             {all.events[0] && <p className="mt-1.5 text-[12px] text-ink-3">depuis {fmtDate(all.events[0].startsAt)}</p>}
           </div>
         )}
         <div className="card px-4 py-3.5">
           <p className="text-[13px] text-ink-2">Participants 12 mois</p>
-          <p className="serif mt-1 text-[32px] leading-none">{fmtNum(cur.participants)}</p>
+          <p className="display mt-1 text-[32px] leading-none">{fmtNum(cur.participants)}</p>
           <p className="mt-1.5 text-[12px] text-ink-3">
             {d.pct !== null && (
               <span className={d.pct >= 0 ? "font-semibold text-good" : "font-semibold text-crit"}>
@@ -111,7 +111,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
         </div>
         <div className="card px-4 py-3.5">
           <p className="text-[13px] text-ink-2">Jeunes · Femmes</p>
-          <p className="serif mt-1 text-[32px] leading-none">
+          <p className="display mt-1 text-[32px] leading-none">
             {pct(cur.youth, cur.participants)} % · {pct(cur.women, cur.participants)} %
           </p>
           <p className="mt-1.5 text-[12px] text-ink-3">sur {fmtNum(cur.participants)} · 12 mois</p>
@@ -120,12 +120,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
           <p className="text-[13px] text-ink-2">Prochain événement</p>
           {next ? (
             <Link href={`/espace/evenements/${next.id}`} className="group block">
-              <p className="serif mt-1 text-[32px] leading-none">{dayMon.format(new Date(next.startsAt))}</p>
+              <p className="display mt-1 text-[32px] leading-none">{dayMon.format(new Date(next.startsAt))}</p>
               <p className="mt-1.5 truncate text-[12px] text-ink-3 group-hover:underline">{next.title}</p>
             </Link>
           ) : (
             <>
-              <p className="serif mt-1 text-[32px] leading-none text-ink-3">—</p>
+              <p className="display mt-1 text-[32px] leading-none text-ink-3">—</p>
               <Link href={`/espace/evenements/nouveau?communaute=${c.id}`} className="mt-1.5 block text-[12px] text-ink-3 underline underline-offset-2">Programmer</Link>
             </>
           )}
@@ -137,7 +137,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
           <CardTitle
             aside={
               <Link href={`/espace/evenements?communaute=${c.id}`} className="text-[13px] text-ink-2 hover:text-ink">
-                {all.eventsDone} événement{all.eventsDone > 1 ? "s" : ""} →
+                {all.eventsDone} événement{all.eventsDone > 1 ? "s" : ""}
               </Link>
             }
           >
@@ -153,8 +153,8 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
                   <li key={e.id}>
                     <Link href={`/espace/evenements/${e.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-plane">
                       <span className="w-10 shrink-0 text-center">
-                        <span className="serif block text-[24px] leading-none">{dayNum.format(at)}</span>
-                        <span className="mt-1 block text-[10.5px] uppercase tracking-wider text-ink-3">{monShort.format(at).replace(".", "")}</span>
+                        <span className="display block text-[24px] leading-none">{dayNum.format(at)}</span>
+                        <span className="mt-1 block text-[11.5px] text-ink-3">{monShort.format(at).replace(".", "")}</span>
                       </span>
                       <span className="h-9 w-[3px] shrink-0 rounded-full" style={{ background: c.color }} aria-hidden />
                       <span className="min-w-0 flex-1">
@@ -163,7 +163,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ id: 
                       </span>
                       {e.status === "realise" ? (
                         <span className="shrink-0 text-right">
-                          <span className="serif tnum block text-[22px] leading-none">{e.retained.total}</span>
+                          <span className="display tnum block text-[22px] leading-none">{e.retained.total}</span>
                           <span className="text-[11px] text-ink-3">participants</span>
                         </span>
                       ) : (

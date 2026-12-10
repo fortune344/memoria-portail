@@ -28,7 +28,7 @@ export function Kpi({
   const body = (
     <>
       <p className="text-[13px] font-semibold text-ink-2">{label}</p>
-      <p className={`serif tnum my-1.5 leading-none ${big ? "text-[56px]" : "text-[34px]"}`}>{value}</p>
+      <p className={`display tnum my-1.5 leading-none ${big ? "text-[56px]" : "text-[34px]"}`}>{value}</p>
       {delta && <DeltaLine delta={delta} />}
       {points !== undefined && <DeltaLine delta={{ diff: points, pct: null }} unit=" pt" />}
       {note && <p className="mt-1 text-[12px] text-ink-3">{note}</p>}

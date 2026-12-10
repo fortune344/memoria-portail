@@ -16,7 +16,7 @@ export function PageHeader({
     <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {kicker && <p className="kicker mb-1.5">{kicker}</p>}
-        <h1 className="serif text-[30px] leading-[1.05] sm:text-[36px]">{title}</h1>
+        <h1 className="display text-[30px] leading-[1.05] sm:text-[36px]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[15px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -31,7 +31,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-5 pt-4 pb-3">
-      <h2 className="serif text-[19px] leading-tight">{children}</h2>
+      <h2 className="display text-[19px] leading-tight">{children}</h2>
       {aside && <div className="text-[13px] text-ink-2">{aside}</div>}
     </div>
   );
@@ -74,7 +74,7 @@ export function StatTile({ label, value, hint }: { label: string; value: string;
   return (
     <div className="card px-4 py-3.5">
       <p className="text-[13px] text-ink-2">{label}</p>
-      <p className="serif mt-1 text-[32px] leading-none">{value}</p>
+      <p className="display mt-1 text-[32px] leading-none">{value}</p>
       {hint && <p className="mt-1.5 text-[12px] text-ink-3">{hint}</p>}
     </div>
   );
@@ -83,7 +83,7 @@ export function StatTile({ label, value, hint }: { label: string; value: string;
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="rounded-[12px] border border-dashed border-line-2 px-6 py-10 text-center">
-      <p className="serif text-[20px]">{title}</p>
+      <p className="display text-[20px]">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-md text-[14px] text-ink-2">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -94,8 +94,8 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function DemoBanner() {
   if (process.env.SEED_DEMO === "false") return null;
   return (
-    <p className="border-b border-[#f1d48a] bg-warn-soft px-4 py-1.5 text-center text-[12px] text-warn">
-      Démonstration : toutes les communautés, personnes et conventions affichées sont fictives.
+    <p className="bg-ink px-4 py-1.5 text-center text-[12px] text-white/75">
+      Version de démonstration. Les communautés, personnes et conventions affichées sont fictives.
     </p>
   );
 }

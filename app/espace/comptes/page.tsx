@@ -26,7 +26,7 @@ export default async function ComptesPage() {
       <div className="card overflow-hidden">
         <table className="hidden w-full text-[14px] md:table">
           <thead>
-            <tr className="border-b border-line text-left text-[11.5px] font-semibold uppercase tracking-[.1em] text-ink-3">
+            <tr className="border-b border-line text-left text-[12.5px] font-medium text-ink-3">
               <th scope="col" className="px-5 py-3 font-semibold">Nom</th>
               <th scope="col" className="px-3 py-3 font-semibold">Rôle</th>
               <th scope="col" className="px-3 py-3 font-semibold">Périmètre</th>
