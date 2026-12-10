@@ -9,6 +9,7 @@ import { auditLog, user } from "@/db/schema";
 import { audit, getCurrentUser } from "@/lib/authz";
 import { LOGIN_REASONS, safeNext } from "@/lib/redirects";
 import { DEMO_PROTECTED, isProtectedDemoAccount } from "@/lib/demo";
+import { LOGIN_MAX_FAILURES, LOGIN_WINDOW_MS } from "@/lib/login-limits";
 
 export type LoginState = { error?: string; email?: string };
 
@@ -16,8 +17,6 @@ export type LoginState = { error?: string; email?: string };
  * Limite des essais : la limite de Better Auth ne vaut que pour ses routes HTTP, et la connexion passe
  * par auth.api, qui y échappe. On compte donc les échecs inscrits au journal pour cet e-mail.
  */
-const MAX_FAILURES = 5;
-const FAILURE_WINDOW_MS = 10 * 60_000;
 
 async function tooManyFailures(email: string): Promise<boolean> {
   const [{ n }] = await db
@@ -27,10 +26,10 @@ async function tooManyFailures(email: string): Promise<boolean> {
       and(
         eq(auditLog.action, "auth.failed"),
         eq(auditLog.entityId, email),
-        gte(auditLog.at, new Date(Date.now() - FAILURE_WINDOW_MS)),
+        gte(auditLog.at, new Date(Date.now() - LOGIN_WINDOW_MS)),
       ),
     );
-  return n >= MAX_FAILURES;
+  return n >= LOGIN_MAX_FAILURES;
 }
 
 export async function login(_: LoginState, form: FormData): Promise<LoginState> {

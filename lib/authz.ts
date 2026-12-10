@@ -66,10 +66,31 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireAdmin(): Promise<CurrentUser> {
   const u = await requireUser();
   if (!canAccessConventions(u)) {
-    await audit(u, "access.denied", { summary: "Tentative d'accès à une zone réservée aux admins" });
+    const page = await requestedPage();
+    await auditDenied(u.id, u.email, u.role, page ? "page" : null, page, `Tentative d'accès à une zone réservée aux admins${page ? ` : ${page}` : ""}`);
     notFound();
   }
   return u;
+}
+
+/**
+ * Un seul refus par requête : le layout et la page vérifient tous deux (défense en profondeur) et sont rendus
+ * dans la même requête. cache() de React mémorise pour la durée d'une requête de rendu serveur ; ailleurs
+ * (Server Actions, routes API), chaque appel écrit sa ligne.
+ */
+const auditDenied = cache(
+  async (id: string, email: string, role: CurrentUser["role"], entityType: string | null, entityId: string | null, summary: string) =>
+    audit({ id, email, role }, "access.denied", { entityType: entityType ?? undefined, entityId, summary }),
+);
+
+/** Page demandée (posée par proxy.ts), sans les paramètres : le journal dit où, pas ce qui a été cherché. */
+async function requestedPage(): Promise<string | null> {
+  try {
+    const p = (await headers()).get("x-memoria-path");
+    return p ? p.split(/[?#]/)[0] : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Un responsable n'agit que sur SA communauté. */
@@ -80,7 +101,8 @@ export function canManageCommunity(u: CurrentUser, communityId: string) {
 export async function requireCommunityAccess(communityId: string): Promise<CurrentUser> {
   const u = await requireUser();
   if (!canManageCommunity(u, communityId)) {
-    await audit(u, "access.denied", { entityType: "community", entityId: communityId, summary: "Accès hors périmètre refusé" });
+    const page = await requestedPage();
+    await auditDenied(u.id, u.email, u.role, "community", communityId, `Accès hors périmètre refusé${page ? ` : ${page}` : ""}`);
     notFound();
   }
   return u;

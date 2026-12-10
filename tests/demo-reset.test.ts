@@ -65,6 +65,18 @@ describe("resetDemo", () => {
   }, 60_000);
 });
 
+describe("journal de démonstration", () => {
+  it("inscrit les échecs de connexion comme la vraie connexion : e-mail en entityId, sans auteur", async () => {
+    const failed = await db.select().from(s.auditLog).where(eq(s.auditLog.action, "auth.failed"));
+    expect(failed.length).toBeGreaterThan(0);
+    for (const r of failed) {
+      expect(r.actorEmail).toBeNull();
+      expect(r.entityId).toMatch(/@/);
+      expect(r.summary).toBe(`Échec de connexion pour ${r.entityId}`);
+    }
+  });
+});
+
 describe("GET /api/cron/reset-demo", () => {
   it("refuse sans le secret du cron (401), sans rien effacer", async () => {
     await dirty();

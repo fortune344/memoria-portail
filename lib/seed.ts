@@ -639,13 +639,14 @@ export async function seedDemo(db: DB) {
     },
     {
       at: new Date(now.getTime() - 1 * DAY),
+      // Même forme que lib/actions/session.ts : pas d'auteur connu, l'e-mail tenté sert d'identifiant.
       actorId: null,
-      actorEmail: "inconnu@exemple.tg",
+      actorEmail: null,
       actorRole: null,
       action: "auth.failed",
       entityType: "user",
-      entityId: null,
-      summary: "Échec de connexion",
+      entityId: "inconnu@exemple.tg",
+      summary: "Échec de connexion pour inconnu@exemple.tg",
     },
   ]);
 }

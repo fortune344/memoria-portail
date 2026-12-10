@@ -54,3 +54,25 @@ describe("mot de passe provisoire", () => {
     }
   });
 });
+
+describe("accès refusé", () => {
+  it("le journal note la page visée, sans les paramètres", async () => {
+    const { auditLog } = await import("@/db/schema");
+    const { desc } = await import("drizzle-orm");
+    const { requireAdmin, requireCommunityAccess } = await import("@/lib/authz");
+    await db.insert(user).values({ id: "u-resp-x", name: "Kossi", email: "kossi@exemple.tg", role: "responsable", communityId: "c-ljc" });
+    req.session = { user: { id: "u-resp-x" } };
+    req.headers = new Headers({ "x-memoria-path": "/espace/conventions?q=secret" });
+    await expect(requireAdmin()).rejects.toMatchObject({ digest: expect.stringContaining("404") });
+    req.headers = new Headers({ "x-memoria-path": "/espace/communautes/c-dll" });
+    await expect(requireCommunityAccess("c-dll")).rejects.toMatchObject({ digest: expect.stringContaining("404") });
+    const rows = await db.select().from(auditLog).orderBy(desc(auditLog.id)).limit(2);
+    expect(rows.map((r) => [r.action, r.entityType, r.entityId])).toEqual([
+      ["access.denied", "community", "c-dll"],
+      ["access.denied", "page", "/espace/conventions"],
+    ]);
+    expect(rows[0].summary).toContain("/espace/communautes/c-dll");
+    expect(rows[1].summary).toContain("/espace/conventions");
+    expect(rows[1].summary).not.toContain("secret");
+  });
+});
