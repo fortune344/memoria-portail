@@ -1,100 +1,108 @@
-# Script de la vidéo de démonstration (≈ 4 min 30)
+# Script de la vidéo de démonstration
 
-**Format.** Capture d'écran en 1080p avec voix off, en français. Deux fenêtres sont prêtes à l'avance :
-- un navigateur ordinaire connecté en **admin** ;
-- une fenêtre privée prévue pour le **responsable**.
+Durée visée : 4 min 35 environ. Capture d'écran en 1080p, voix off en français. On suit un atelier de Lomé JS Collective, de son annonce à son bilan, puis on montre ce qu'un responsable de communauté ne peut pas voir.
 
-Le téléphone (ou le mode mobile du navigateur) sert pour les plans 6 et 9.
+## Avant de filmer
 
-**Préparation.**
-- Base de démonstration fraîche (`npm run db:reset`) et clé IA configurée.
-- Un PDF ou une photo de convention fictive sur le bureau.
-- Fermer les notifications.
+**L'instance**
+- Filmer sur l'instance déployée (Vercel), pas en local : les téléphones doivent pouvoir ouvrir l'adresse du QR. `PUBLIC_URL` (ou `BETTER_AUTH_URL`) doit être l'adresse publique en `https://`.
+- La démonstration est remise à zéro chaque nuit à 3 h (UTC, soit l'heure de Lomé). Préparer et filmer le même jour.
+- **IA.** Une clé `GEMINI_API_KEY` doit être configurée pour les plans 5 et 7. **Notion.** `NOTION_TOKEN` et `NOTION_PARENT_PAGE_ID` doivent être renseignés, puis « Préparer l'espace Notion » cliqué le jour même (la remise à zéro efface ce réglage ; chaque nouvelle préparation crée de nouvelles bases dans Notion).
+- **À ce jour, ces deux chemins n'ont été essayés qu'en échec (clé absente ou refusée), jamais avec de vraies clés.** Faire une répétition complète avant le tournage. Si l'un ne fonctionne pas, utiliser la variante indiquée sous le plan concerné.
 
-**Grille d'évaluation visée.**
-- Pertinence : plans 1 et 2.
-- Qualité de la solution : plans 3 à 6.
-- Usage de l'IA : plans 4, 5, 7 et 8.
-- Réalisation technique : plans 6, 9 et 10.
-- Pitch : plans 1 et 11.
+**Les données**
+- Créer la veille ou le matin un événement dans Lomé JS Collective : titre « Atelier Git pour débuter », format Atelier, lieu « Salle de conférence », date du jour, début une heure après l'heure prévue du tournage. Onglet « Avant », « Modifier » : cocher « Afficher sur le portail public » et écrire un résumé d'une phrase. La présence s'ouvrira d'elle-même 2 heures avant le début : inutile de l'ouvrir à la main.
+- Imprimer l'affiche (bouton « Imprimer l'affiche ») et la poser à côté de l'écran.
 
----
-
-### 1. Le problème — 0:00 → 0:25
-**Écran :** page d'accueil publique, le « fil de mémoire » s'anime.
-
-> À l'Institut français du Togo, des dizaines de communautés tech organisent chaque année ateliers, meetups et hackathons. Mais l'information est éparpillée dans des tableurs, des groupes WhatsApp et des conventions papier. Impossible de répondre simplement à « combien de jeunes avons-nous touchés cette année ? ».
->
-> Voici Mémoria : la mémoire vivante des communautés de Lomé.
-
-### 2. La vitrine 3D — 0:25 → 0:55
-**Écran :** clic sur « Explorer la vitrine 3D ». Défiler dans la spirale, ouvrir une affiche, puis passer à « La foule ».
-
-> Chaque événement public devient une affiche, enroulée sur une spirale du temps. On remonte deux ans d'activité d'un geste.
->
-> Et chaque point lumineux, c'est une personne venue à l'Institut. *(clic « Total »)* 6 727 personnes. *(clic « Jeunesse »)* 80 % ont entre 15 et 35 ans : l'impact jeunesse, rendu visible.
->
-> Cette 3D ne se charge qu'à la demande. Sur une connexion lente, une version légère prend le relais.
-
-### 3. Le tableau de bord admin — 0:55 → 1:20
-**Écran :** connexion en admin. Tableau de bord : alertes de conventions, comptes rendus manquants, chiffre-clé, part de jeunes et de femmes.
-
-> Côté gestion, l'administrateur de l'Institut voit d'un coup d'œil ce qui demande son attention : une convention arrive à échéance, deux comptes rendus manquent. Les chiffres d'impact sont calculés en direct.
-
-### 4. Un événement, dicté — 1:20 → 2:00
-**Écran :** Événements → Nouvel événement. Remplir les effectifs. Appuyer sur le micro et dicter deux phrases. Cliquer sur « Rédiger le compte rendu » : le texte arrive en streaming.
-
-> Après un atelier, le responsable saisit les effectifs (participants, jeunes, femmes), puis dicte ses notes à la voix. L'IA en tire un compte rendu structuré, qu'il relit et corrige.
->
-> Aucune liste nominative n'est enregistrée : seulement des effectifs. C'est la minimisation exigée par la loi togolaise de 2019 et le RGPD.
-
-### 5. Une convention, scannée — 2:00 → 2:40
-**Écran :** Conventions → frise des échéances. Nouvelle convention → « Prendre une photo ou choisir un fichier » → le PDF. Les champs se remplissent, surlignés en violet.
-
-> Le registre des conventions, réservé aux administrateurs. On photographie une convention signée : l'IA lit le document et remplit la référence, les dates, le préavis, le montant et les engagements de chaque partie. Les champs remplis par l'IA sont surlignés : on vérifie, on enregistre.
->
-> Le portail calcule lui-même la date limite de préavis et alerte avant l'échéance.
-
-### 6. L'étanchéité des rôles — 2:40 → 3:10
-**Écran :** fenêtre privée, connexion en responsable de Lomé JS Collective. Menu réduit. Taper `/espace/conventions` dans l'adresse : page introuvable. Revenir en admin, puis Journal : la tentative apparaît.
-
-> Un responsable de communauté ne voit que sa communauté. Le registre des conventions n'existe tout simplement pas pour lui : même en tapant l'adresse, il obtient une page introuvable.
->
-> Côté admin, le journal d'audit a enregistré la tentative. Chaque action sensible y est tracée, avec une adresse IP tronquée.
-
-### 7. Le bilan en une minute — 3:10 → 3:40
-**Écran :** Impact & bilans → « Année ». Graphiques. Choisir « Note aux partenaires » → « Rédiger le bilan » (streaming) → « Envoyer vers Notion » ou « Imprimer / PDF ».
-
-> Fin d'année : il faut un bilan pour la direction et les partenaires. On choisit la période, le public visé, et l'IA rédige le bilan à partir des chiffres réels de la période, sans en inventer. Il part ensuite dans Notion, en PDF ou en tableur.
-
-### 8. L'assistant — 3:40 → 3:55
-**Écran :** Assistant IA. Question : « Quelle communauté a touché le plus de jeunes cette année ? »
-
-> Et pour toutes les autres questions, l'assistant répond à partir des données du portail, dans la limite de ce que la personne connectée a le droit de voir.
-
-### 9. Mobile — 3:55 → 4:10
-**Écran :** le même portail sur téléphone : navigation du bas, fiche événement, dictée.
-
-> Tout fonctionne sur téléphone, avec une interface légère, pensée pour les connexions modestes.
-
-### 10. Sous le capot — 4:10 → 4:20
-**Écran :** README sur GitHub (schéma d'architecture), puis terminal avec `npm test` et `npm run test:e2e` au vert.
-
-> Côté technique :
-> - Next.js et TypeScript ;
-> - PostgreSQL sur Neon ;
-> - authentification Better Auth ;
-> - IA Claude, avec un repli sans IA pour chaque fonction ;
-> - des tests automatisés qui vérifient le cloisonnement des rôles ;
-> - déployé sur Vercel.
-
-### 11. Conclusion — 4:20 → 4:30
-**Écran :** retour à la vitrine 3D, vue « Par communauté », logo Mémoria.
-
-> Mémoria : chaque événement archivé, chaque convention suivie, chaque jeune compté. La mémoire des communautés de Lomé, enfin réunie.
+**Le matériel**
+- Une fenêtre de navigateur connectée en admin (`admin@memoria.demo` / `Admin-IFT-2026`).
+- Une fenêtre privée pour le responsable (`responsable@memoria.demo` / `Commu-IFT-2026`).
+- Chrome ou Edge pour la dictée, avec micro autorisé.
+- Trois téléphones avec données mobiles, filmés de près ou dupliqués à l'écran.
+- Un logiciel d'agenda ouvert (Outlook, Calendrier de Windows ou autre) pour le fichier `.ics`.
+- Notifications coupées.
 
 ---
 
-**Comptes à montrer à l'écran.**
-- `admin@memoria.demo` / `Admin-IFT-2026`
-- `responsable@memoria.demo` / `Commu-IFT-2026`
+## Plan 1. Ouverture (0:00 à 0:20)
+
+**À l'écran :** accueil du portail public. Défilement lent jusqu'à l'agenda.
+
+**Voix off :**
+> À Lomé, les communautés tech organisent ateliers, meetups et hackathons à l'Institut français. Mais qui est venu ? Combien de jeunes, combien de femmes ? Et où en sont les conventions ? Mémoria garde la mémoire de chaque événement. Suivons un atelier, du début à la fin.
+
+## Plan 2. L'annonce (0:20 à 0:40)
+
+**À l'écran :** sur l'accueil public, le bloc « Prochain rendez-vous » montre l'« Atelier Git pour débuter ». Clic : page publique de Lomé JS Collective, section « À venir ». Puis, côté gestion, la fiche de l'événement, onglet « Avant », case « Afficher sur le portail public » cochée.
+
+**Voix off :**
+> L'atelier est créé dans l'espace de gestion. Une case à cocher, et il est annoncé sur le portail public, avec la page de la communauté. Aucune liste d'inscrits : Mémoria ne garde le nom d'aucun participant.
+
+## Plan 3. L'affiche et le QR (0:40 à 1:00)
+
+**À l'écran :** onglet « Jour J ». La présence est déjà ouverte. Clic sur « Imprimer l'affiche » : aperçu de l'affiche avec le QR. Retour, clic sur « Projeter le QR » : le QR en plein écran, avec le compteur à 0.
+
+**Voix off :**
+> Le jour J, la présence s'ouvre toute seule deux heures avant le début. Le même QR est sur l'affiche à l'entrée et sur le vidéoprojecteur.
+
+## Plan 4. Les scans en direct (1:00 à 1:45)
+
+**À l'écran :** gros plan sur un téléphone qui scanne le QR projeté. La page s'ouvre : deux questions (tranche d'âge, genre), puis « Je suis présent·e ». Deux autres téléphones font de même. Retour sur l'écran projeté : le compteur passe à 1, puis à 3 (il se met à jour toutes les 10 secondes : couper au montage si besoin).
+
+**Voix off :**
+> Chaque participant scanne, répond à deux questions et c'est tout. Pas d'application, pas de compte, pas de nom ni d'adresse IP : une tranche d'âge et un genre. La page fait moins de 3 kilo-octets, sans JavaScript, pour passer sur les connexions les plus faibles. Le compteur suit en direct.
+
+## Plan 5. Le compte rendu dicté (1:45 à 2:25)
+
+**À l'écran :** en bas de l'onglet « Jour J », « Saisie manuelle des chiffres » laissée à 0, clic sur « Enregistrer les chiffres » : l'événement passe à « Réalisé ». Onglet « Après » : les chiffres retenus, avec le badge « mesuré ». Dans « Dictez, l'IA rédige », appui sur le micro, dictée de deux ou trois phrases sans aucun nom (« L'atelier a commencé avec dix minutes de retard. La formatrice a montré les branches et les fusions... »). Clic sur « Rédiger le compte rendu » : le texte arrive en quatre parties. Relecture rapide, clic sur « Enregistrer le compte rendu ».
+
+**Voix off :**
+> L'atelier est fini. Les chiffres viennent du QR, sans ressaisie. Pour le compte rendu, on dicte ses notes comme à un collègue, et l'IA les met en forme : déroulé, participation, points marquants, suites à donner. On relit, on enregistre.
+
+**Variante sans clé d'IA :** le texte est rangé dans les quatre parties avec la mention « Rédigé sans IA (assistant non configuré) ». Voix off : « Sans IA, Mémoria range simplement les notes dans les quatre parties. »
+
+## Plan 6. L'archivage Notion (2:25 à 2:45)
+
+**À l'écran :** rechargement de l'onglet « Après » : la carte « Archivage Notion » affiche « Archivé dans Notion le… ». Bascule vers l'onglet Notion : la base « Événements — Mémoria », la ligne de l'atelier avec ses chiffres et son compte rendu.
+
+**Voix off :**
+> Dès que le compte rendu est enregistré, l'atelier part dans l'espace Notion de l'Institut : chiffres, origine des chiffres, compte rendu. Les conventions, les coordonnées et le journal n'y vont jamais.
+
+**Variante si Notion n'est pas branché :** couper ce plan et retirer « Envoyer vers Notion » du plan 7 (la vidéo dure alors 4 min 15 environ).
+
+## Plan 7. Le bilan vérifié (2:45 à 3:20)
+
+**À l'écran :** menu « Impact & bilans », période « Ce mois ». Clic sur le chiffre « Participants » : la liste des événements qui le composent, dont l'atelier. Retour. Sous « Bilan de la période », choisir « Note aux partenaires », puis « Adapter avec l'IA ». Le texte s'écrit ; les nombres apparaissent surlignés en vert, et le badge indique « rédigé par l'IA · chiffres vérifiés ». Clic sur « Envoyer vers Notion ».
+
+**Voix off :**
+> En fin de période, le bilan est déjà écrit, sans IA, à partir des chiffres. Chaque chiffre est cliquable : on voit les événements qui le composent. L'IA peut l'adapter à un public, ici les partenaires. Et chaque nombre qu'elle écrit est comparé à la base : vert s'il existe, rouge sinon. Tant qu'il reste un rouge, l'envoi vers Notion est bloqué.
+
+**Variante sans clé d'IA :** montrer seulement le texte sans IA et la liste des événements derrière un chiffre. Voix off : « Le bilan est rédigé sans IA, à partir des chiffres, et chaque chiffre renvoie aux événements qui le composent. »
+
+## Plan 8. L'échéance de convention (3:20 à 3:50)
+
+**À l'écran :** menu « Aujourd'hui » : dans « À traiter », la ligne de la convention de Lomé JS Collective, date limite de préavis dépassée, bouton « Décider ». Clic : fiche de la convention, engagement annuel (« … réalisés sur 12 cette année »), qui compte maintenant l'atelier. Clic sur « Ajouter à mon agenda », ouverture du fichier `.ics` dans le logiciel d'agenda : deux dates, la limite de préavis et la fin.
+
+**Voix off :**
+> Côté Institut, les conventions sont suivies. Mémoria calcule la date limite de préavis et la signale avant qu'il soit trop tard. La fiche compte les événements réalisés face à l'engagement annuel : l'atelier d'aujourd'hui vient de s'y ajouter. Les deux échéances vont dans l'agenda, sans montant.
+
+## Plan 9. Le cloisonnement (3:50 à 4:20)
+
+**À l'écran :** fenêtre privée, connexion en responsable de Lomé JS Collective. Le menu ne montre que « Aujourd'hui », « Ma communauté », « Événements », « Impact & bilans » et « Assistant ». Saisie de l'adresse `/espace/conventions` dans la barre : page introuvable. Retour à la fenêtre admin, menu « Journal » : l'encadré « À surveiller » montre l'accès refusé, avec le nom du responsable et la page tentée.
+
+**Voix off :**
+> Un responsable de communauté gère sa communauté, et seulement elle. Les conventions n'existent pas pour lui : même en tapant l'adresse, la page est introuvable. Et la tentative est inscrite au journal, que l'Institut voit dès sa prochaine visite.
+
+## Plan 10. Conclusion (4:20 à 4:35)
+
+**À l'écran :** retour à l'accueil public, puis la fiche de l'atelier, onglet « Après ».
+
+**Voix off :**
+> Une annonce, un QR, une dictée : l'atelier est compté, raconté, archivé, et il nourrit un bilan dont chaque chiffre se vérifie. Mémoria, la mémoire des communautés de Lomé.
+
+---
+
+## Après le tournage
+
+- Les données créées pour la vidéo (l'atelier, les présences, le compte rendu) disparaissent à la remise à zéro de la nuit suivante. Les pages créées dans Notion restent : les supprimer à la main si besoin.
+- Avant publication, vérifier qu'aucun nom réel n'apparaît à l'écran ni dans la dictée.
