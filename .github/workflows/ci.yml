@@ -1,0 +1,51 @@
+# Vérification automatique à chaque push et pull request :
+# types, tests unitaires, build de production, puis matrice d'accès par rôle contre le serveur lancé.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Base PGlite locale (pas de DATABASE_URL), données de démonstration, secret propre au job.
+      SEED_DEMO: "true"
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Secret d'authentification du job
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: npm run typecheck
+      - run: npm test
+      - name: Base de démonstration
+        run: npm run db:reset
+      - run: npm run build
+      - name: Matrice d'accès par rôle
+        run: |
+          npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/connexion && break; sleep 2; done
+          set -o pipefail
+          BASE_URL=http://localhost:3000 npm run --silent test:e2e | tee matrice.md
+      - name: Tableau dans le résumé du job
+        if: always()
+        run: |
+          { echo "## Matrice d'accès"; echo; cat matrice.md 2>/dev/null || echo "Matrice non exécutée."; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Journal du serveur en cas d'échec
+        if: failure()
+        run: tail -100 server.log || true
