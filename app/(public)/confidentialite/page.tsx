@@ -3,7 +3,8 @@ export const metadata = { title: "Données personnelles" };
 export default function Confidentialite() {
   return (
     <article className="prose-memoria mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1>Protection des données personnelles</h1>
+      <p className="kicker">Portail public · Mémoria</p>
+      <h1 className="!mt-1 !text-[36px] sm:!text-[44px]">Protection des données personnelles</h1>
       <p>
         Mémoria est conçu selon le principe de <strong>minimisation</strong> : le portail ne collecte que les données strictement nécessaires
         au suivi des partenariats de l&apos;Institut français du Togo, conformément à la <strong>loi n° 2019-014 du 29 octobre 2019 relative à la protection
@@ -13,7 +14,7 @@ export default function Confidentialite() {
       <ul>
         <li><strong>Participants aux événements</strong> : aucune donnée nominative. Seuls des chiffres agrégés sont enregistrés (total, jeunes de 15 à 35 ans, femmes), déclarés par l&apos;organisateur ou mesurés par la <a href="#presence">présence anonyme par QR</a>.</li>
         <li><strong>Référents des communautés</strong> : nom, fonction et, au choix, un e-mail et/ou un téléphone professionnels. Enregistrés uniquement avec leur <strong>consentement explicite</strong>, horodaté, avec sa source.</li>
-        <li><strong>Comptes utilisateurs</strong> : nom, e-mail, rôle. Mots de passe chiffrés (hachage), sessions de 8 heures.</li>
+        <li><strong>Comptes utilisateurs</strong> : nom, e-mail, rôle. Mots de passe chiffrés (hachage), sessions de 8 heures. Pas d&apos;inscription libre : les comptes sont créés par l&apos;Institut, avec un mot de passe provisoire à changer dès la première connexion. Après 5 essais échoués en 10 minutes sur un même compte, la connexion est suspendue quelques minutes.</li>
         <li><strong>Journal d&apos;audit</strong> : actions sensibles avec date, auteur et adresse IP <strong>tronquée</strong>.</li>
       </ul>
       <h2 id="presence" className="scroll-mt-20">Présence anonyme par QR</h2>
@@ -40,7 +41,11 @@ export default function Confidentialite() {
         </li>
       </ul>
       <h2>Durée de conservation</h2>
-      <p>Coordonnées des référents : 2 ans à compter du consentement, puis revue ou effacement. Historique des événements : conservé comme archive de l&apos;Institut.</p>
+      <p>
+        Coordonnées des référents : 2 ans à compter du consentement. Un mois avant l&apos;échéance, l&apos;espace de gestion le signale : soit la personne
+        renouvelle son accord (nouvelle date et nouvelle source enregistrées, conservation prolongée de 2 ans, action inscrite au journal), soit ses coordonnées
+        sont effacées. Historique des événements : conservé comme archive de l&apos;Institut.
+      </p>
       <h2>Vos droits</h2>
       <p>
         Accès, rectification, opposition et effacement : adressez-vous à l&apos;Institut français du Togo. L&apos;effacement d&apos;un référent est immédiat

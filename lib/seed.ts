@@ -326,10 +326,17 @@ export async function seedDemo(db: DB) {
     });
   }
 
-  // Référents (avec consentement horodaté)
+  // Référents (avec consentement horodaté). Dates relatives au jour de la remise à zéro, pour que la démonstration
+  // montre toujours une conservation échue (TechSœurs) et une échéance proche (Lomé JS) ; échéance = consentement + 2 ans.
+  const today = Date.now();
+  const consentAgo: Record<string, number> = { "Dédé Akakpo": 730 + 38, "Ama Kpodar": 730 - 19 };
   let ri = 0;
   for (const [communityId, fullName, fonction, isPrimary] of REFERENTS) {
     ri++;
+    const consentAt = new Date(today - (consentAgo[fullName] ?? 120 + ri * 23) * DAY);
+    consentAt.setUTCHours(9, 30, 0, 0);
+    const until = new Date(consentAt);
+    until.setUTCFullYear(until.getUTCFullYear() + 2);
     const slug = fullName
       .toLowerCase()
       .normalize("NFD")
@@ -343,9 +350,9 @@ export async function seedDemo(db: DB) {
       email: `${slug}@exemple.tg`,
       phone: `+228 90 00 ${String(10 + ri).padStart(2, "0")} ${String(20 + ri * 3).padStart(2, "0")}`,
       isPrimary,
-      consentGivenAt: new Date(Date.UTC(2025, 0, 10 + ri, 9, 30)),
+      consentGivenAt: consentAt,
       consentSource: "Formulaire de consentement signé lors de l'inscription au registre",
-      retentionUntil: "2028-01-31",
+      retentionUntil: until.toISOString().slice(0, 10),
     });
   }
 

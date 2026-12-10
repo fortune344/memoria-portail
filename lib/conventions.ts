@@ -13,7 +13,7 @@ import { todayISO } from "@/lib/format";
  * (le contrôle ne repose jamais sur l'interface seule).
  */
 
-export { conventionState, STATE_LABEL, type ConventionState } from "@/lib/convention-state";
+export { conventionState, conventionSummary, currentConvention, STATE_LABEL, type ConventionState } from "@/lib/convention-state";
 
 /** Dates des événements réalisés, par communauté (pour suivre les engagements annuels). */
 async function doneDatesByCommunity(communityIds: string[]) {

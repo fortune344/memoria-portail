@@ -146,3 +146,39 @@ export async function deleteReferent(form: FormData) {
   await audit(u, "referent.delete", { entityType: "referent", entityId: id, summary: `Effacement des données d'un référent (${r.fonction})` });
   revalidatePath(`/espace/communautes/${r.communityId}`);
 }
+
+const RenewSchema = z.object({
+  consent: z.literal("on", { message: "Le nouveau consentement explicite du référent est obligatoire." }),
+  consentSource: z.string().trim().min(3, "Précisez comment le consentement a été recueilli").max(200),
+});
+
+/** Prolonger la conservation des coordonnées après un nouveau consentement : date, source et échéance renouvelées. */
+export async function renewReferentConsent(_: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  // Contrôle d'accès d'abord : un identifiant inconnu donne la même réponse qu'un refus.
+  await ensureDb();
+  const [r] = await db
+    .select({ communityId: referents.communityId, fonction: referents.fonction })
+    .from(referents)
+    .where(eq(referents.id, id))
+    .limit(1);
+  if (!r) notFound();
+  const u = await requireCommunityAccess(r.communityId);
+  const parsed = RenewSchema.safeParse(read(form));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const now = new Date();
+  const until = new Date(now);
+  until.setUTCFullYear(until.getUTCFullYear() + 2);
+  const retentionUntil = until.toISOString().slice(0, 10);
+  await db
+    .update(referents)
+    .set({ consentGivenAt: now, consentSource: parsed.data.consentSource, retentionUntil })
+    .where(eq(referents.id, id));
+  await audit(u, "referent.renew", {
+    entityType: "referent",
+    entityId: id,
+    summary: `Conservation prolongée jusqu'au ${retentionUntil} après nouveau consentement (${r.fonction})`,
+  });
+  revalidatePath(`/espace/communautes/${r.communityId}`);
+  return { ok: `Conservation prolongée jusqu'au ${until.toLocaleDateString("fr-FR", { timeZone: "UTC" })}.` };
+}

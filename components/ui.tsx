@@ -49,11 +49,13 @@ const TONES: Record<Tone, string> = {
 const MARKS: Partial<Record<Tone, string>> = { good: "●", warn: "▲", crit: "■", info: "◆" };
 
 /** Pastille d'état : la couleur n'est jamais seule (symbole + texte). */
-export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
+export function Badge({ children, tone = "neutral", wrap = false }: { children: ReactNode; tone?: Tone; wrap?: boolean }) {
+  // wrap : texte long (source d'un consentement, état d'une convention dans une tuile étroite) qui peut passer à la ligne.
+  const shape = wrap ? "items-start rounded-2xl" : "items-center whitespace-nowrap rounded-full";
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${TONES[tone]}`}>
-      {MARKS[tone] && <span aria-hidden className="text-[8px]">{MARKS[tone]}</span>}
-      {children}
+    <span className={`inline-flex gap-1.5 border px-2.5 py-0.5 text-[12px] font-semibold ${shape} ${TONES[tone]}`}>
+      {MARKS[tone] && <span aria-hidden className={`text-[8px] ${wrap ? "leading-[18px]" : ""}`}>{MARKS[tone]}</span>}
+      <span>{children}</span>
     </span>
   );
 }

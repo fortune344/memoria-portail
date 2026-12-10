@@ -98,10 +98,16 @@ export function conventionTodos(convs: Conv[], now: Date): TodoItem[] {
 
 type Ref = { id: string; fullName: string; communityId: string; communityName: string; retentionUntil: string };
 
+/** Conservation des coordonnées d'un référent : échue (date passée), bientôt (30 jours ou moins), sinon rien. */
+export function retentionState(retentionUntil: string, now: Date): "echue" | "bientot" | null {
+  if (retentionUntil < iso(now)) return "echue";
+  if (retentionUntil <= iso(new Date(now.getTime() + 30 * DAY))) return "bientot";
+  return null;
+}
+
 export function retentionTodos(refs: Ref[], now: Date): TodoItem[] {
-  const limit = iso(new Date(now.getTime() + 30 * DAY));
   return refs
-    .filter((r) => r.retentionUntil <= limit)
+    .filter((r) => retentionState(r.retentionUntil, now) !== null)
     .map((r) => ({
       kind: "conservation" as const,
       urgency: URGENCY.conservation,

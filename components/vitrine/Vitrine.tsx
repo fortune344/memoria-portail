@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Engine, Layout, Mode } from "./engine";
 import { drawPoster, type VCommunity, type VEvent } from "./posters";
@@ -190,8 +191,9 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
 
       {/* Barre du haut */}
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-[#07060d] to-transparent px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-[14px] font-semibold text-white/85 hover:text-white">
-          <span aria-hidden>←</span> Mémoria
+        <Link href="/" aria-label="Retour au portail Mémoria" className="flex items-center gap-2 text-white/85 hover:text-white">
+          <span aria-hidden className="text-[14px]">←</span>
+          <Logo sub={false} inverted />
         </Link>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setPhase("light")} className="rounded-lg px-3 py-2 text-[13px] text-white/60 hover:text-white">
@@ -206,8 +208,8 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
       {phase === "gate" && (
         <div className="absolute inset-0 z-30 flex items-center justify-center p-6">
           <div className="max-w-xl text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-white/45">Vitrine publique</p>
-            <h1 className="mt-3 text-[38px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">
+            <p className="text-[11.5px] font-semibold uppercase tracking-[.16em] text-white/45">Vitrine publique · Institut français du Togo</p>
+            <h1 className="serif mt-3 text-[44px] leading-[1.04] sm:text-[64px]">
               {nf(totals.people)} personnes, {totals.done} événements.
             </h1>
             <p className="mt-4 text-[16px] leading-relaxed text-white/65">
@@ -240,7 +242,7 @@ export default function Vitrine({ events, communities, startIndex, totals }: Pro
           {/* Légende du mode foule */}
           {mode === "foule" && (
             <div key={layout} className="rise pointer-events-none absolute left-4 top-16 z-10 max-w-md sm:left-8 sm:top-20">
-              <h2 className="whitespace-nowrap text-[40px] font-bold leading-none tracking-[-0.03em] sm:text-[72px]">{caption[0]}</h2>
+              <h2 className="serif whitespace-nowrap text-[44px] leading-none sm:text-[76px]">{caption[0]}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-white/70 sm:text-[17px]">{caption[1]}</p>
             </div>
           )}
@@ -427,7 +429,10 @@ function LightVersion({ events, totals, note, onRetry }: { events: VEvent[]; tot
   return (
     <div className="min-h-dvh bg-[#07060d] text-white">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[#07060d]/90 px-4 py-3 backdrop-blur sm:px-6">
-        <Link href="/" className="text-[14px] font-semibold text-white/85 hover:text-white">← Mémoria</Link>
+        <Link href="/" aria-label="Retour au portail Mémoria" className="flex items-center gap-2 text-white/85 hover:text-white">
+          <span aria-hidden className="text-[14px]">←</span>
+          <Logo sub={false} inverted />
+        </Link>
         {onRetry && (
           <button type="button" onClick={onRetry} className="rounded-lg border border-white/20 px-3 py-2 text-[13px] font-semibold text-white/85 hover:bg-white/10">
             Lancer la 3D
@@ -436,7 +441,7 @@ function LightVersion({ events, totals, note, onRetry }: { events: VEvent[]; tot
       </header>
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         {note && <p className="mb-4 rounded-xl bg-white/[.06] px-4 py-3 text-[14px] text-white/75">{note}</p>}
-        <h1 className="mt-4 text-[32px] font-bold leading-tight tracking-tight sm:text-[44px]">Les affiches de l&apos;Institut</h1>
+        <h1 className="serif mt-4 text-[36px] leading-tight sm:text-[48px]">Les affiches de l&apos;Institut</h1>
         <p className="mt-2 text-[15px] text-white/60">
           {nf(totals.people)} personnes · {totals.done} événements publics · {pct(totals.youth, totals.people)} % de jeunes de 15 à 35 ans
         </p>

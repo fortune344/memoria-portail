@@ -11,17 +11,19 @@ export async function listCommunities(opts: { publicOnly?: boolean; ids?: string
   const where: SQL[] = [];
   if (opts.publicOnly) where.push(eq(communities.isPublic, true), sql`${communities.status} <> 'archivee'`);
   if (opts.ids) where.push(inArray(communities.id, opts.ids.length ? opts.ids : ["∅"]));
+  // Côté public, seuls les événements publics comptent : un événement privé ne doit pas se deviner dans les totaux.
+  const pub = opts.publicOnly ? sql` and e.is_public = true` : sql``;
   const rows = await db
     .select({
       c: communities,
-      events: sql<number>`(select count(*)::int from ${events} e where e.community_id = "communities"."id" and e.status = 'realise')`,
-      lastEvent: sql<string | null>`(select max(e.starts_at)::text from ${events} e where e.community_id = "communities"."id" and e.status = 'realise')`,
+      events: sql<number>`(select count(*)::int from ${events} e where e.community_id = "communities"."id" and e.status = 'realise'${pub})`,
+      lastEvent: sql<string | null>`(select max(e.starts_at)::text from ${events} e where e.community_id = "communities"."id" and e.status = 'realise'${pub})`,
     })
     .from(communities)
     .where(where.length ? and(...where) : undefined)
     .orderBy(asc(communities.name));
   // Participants : même règle que partout ailleurs (chiffre retenu entre mesuré et déclaré).
-  const done = await listEvents({ status: "realise", limit: 10000 });
+  const done = await listEvents({ status: "realise", publicOnly: opts.publicOnly, limit: 10000 });
   const byCommunity = new Map<string, number>();
   for (const e of done) byCommunity.set(e.communityId, (byCommunity.get(e.communityId) ?? 0) + e.retained.total);
   return rows.map((r) => ({ ...r.c, eventsCount: r.events, participants: byCommunity.get(r.c.id) ?? 0, lastEvent: r.lastEvent }));
